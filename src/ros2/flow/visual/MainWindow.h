@@ -24,9 +24,9 @@ public:
 
     static GLFWwindow* get_gl_main_context();
 
-    virtual void draw() = 0;
+    virtual void draw() {}
 
-    virtual bool init() = 0;
+    virtual bool init() { return true; }
 
     virtual ~MainWindow();
 
