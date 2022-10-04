@@ -9,34 +9,34 @@
 namespace ros2::flow::visual {
 
 //extern GLenum init_glew();
+GLFWwindow* MainWindow::get_gl_main_context() {
+    //Never delete this context
+    static GLFWwindow* s_main_window = NULL;
 
+    if (s_main_window == NULL) {
+        if (!glfwInit()) {
+            std::cerr << "Cannot glfwInit" << std::endl;
+            return NULL;
+        }
 
+        glfwWindowHint(GLFW_VISIBLE, false);
 
-//void MainWindow::update() {
-//    glfwMakeContextCurrent(get_gl_main_context());
+        s_main_window = glfwCreateWindow(800, 600, "main context", NULL, NULL);
 
-//    // You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
-//    // - When io.WantCaptureMouse is true, do not dispatch mouse input data to your main application.
-//    // - When io.WantCaptureKeyboard is true, do not dispatch keyboard input data to your main application.
-//    // Generally you may always pass all inputs to dear imgui, and hide them from your application based on those two flags.
-//    glfwPollEvents();
+        glfwWindowHint(GLFW_VISIBLE, true);
 
-//    auto windows_list = MainWindow::getWindows();
-//    for (auto it=windows_list.begin();it!=windows_list.end();it++) {
-//        if (glfwWindowShouldClose((*it)->m_window)) {
-//            delete (*it);
-//        } else {
-//            (*it)->glfw_draw();
-//        }
-//    }
-//}
+        if (! s_main_window) {
+            std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
+            return NULL;
+        }
+
+        glfwSwapInterval(0); // Disable vsync
+    }
+
+    return s_main_window;
+}
 
 MainWindow::~MainWindow() {
-//    auto it = getWindows().find(this);
-//    if (it==getWindows().cend()) return;
-
-//    getWindows().erase(this);
-
     ros2::flow::helper::Scheduler::removeScheduler(this);
 
     if (m_window)
@@ -58,16 +58,15 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     }
     glfwMakeContextCurrent(m_window);
 
-    if (! init()) return false;
-
     if (glewInit()) {
         std::cerr << "cannot init_glew" << std::endl;
         return false;
     }
 
-    ros2::flow::helper::Scheduler::addScheduler(this,std::bind(&MainWindow::draw,this),f);
-
-    return true;
+    if (init()) {
+        ros2::flow::helper::Scheduler::addScheduler(this,std::bind(&MainWindow::glfw_draw,this),f);
+        return true;
+    } else return false;
 }
 
 void MainWindow::setFrequency(double f) {
@@ -82,7 +81,13 @@ void MainWindow::glfw_draw() {
     }
 
     glfwMakeContextCurrent(m_window);
-    glfwPollEvents();
+
+//    glfwPollEvents();
+
+    double clear_color[4] = {0.125f, 0.125f, 0.125f, 1.00f};
+    glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
+
+    glClear(GL_COLOR_BUFFER_BIT);
 
     draw();
 

@@ -9,35 +9,18 @@
 
 namespace ros2::flow::visual {
 
-//Never delete this context
-GLFWwindow* s_main_window = NULL;
-
-GLFWwindow* get_gl_main_context() { return s_main_window; }
-
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     // Setup window
 //    glfwSetErrorCallback(error_callback);
 
-    if (!glfwInit())
-        return ;
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    glfwWindowHint(GLFW_VISIBLE, false);
-
-    s_main_window = glfwCreateWindow(800, 600, "main context", NULL, NULL);
-
-    if (! s_main_window) {
-        std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
-        return;
-    }
-
-    glfwSwapInterval(0); // Disable vsync
-
-    glfwWindowHint(GLFW_VISIBLE, true);
+    //initialize main opengl context
+    auto mw = MainWindow::get_gl_main_context();
 
 #if __APPLE__
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
@@ -49,13 +32,14 @@ static void initPlugin(void) {
 #endif
 #endif
 
-//    ros2::flow::helper::Scheduler::addScheduler(get_gl_main_context(),[=]() {
-//        glfwMakeContextCurrent(s_main_window);
-//       glfwPollEvents();
-//    },10);
+    ros2::flow::helper::Scheduler::addScheduler(mw,[=]() {
+        glfwMakeContextCurrent(mw);
+        glfwPollEvents();
+    },20);
 
 
-    ros2::flow::helper::Scheduler::addCleanup(get_gl_main_context(),[=]() {
+
+    ros2::flow::helper::Scheduler::addCleanup(mw,[=]() {
         glfwTerminate();
     });
 }

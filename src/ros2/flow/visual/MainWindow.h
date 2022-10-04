@@ -7,8 +7,6 @@ class GLFWwindow;
 
 namespace ros2::flow::visual {
 
-extern GLFWwindow* get_gl_main_context();
-
 class MainWindow {
 public:
 
@@ -23,6 +21,8 @@ public:
 
         return mw;
     }
+
+    static GLFWwindow* get_gl_main_context();
 
     virtual void draw() = 0;
 
