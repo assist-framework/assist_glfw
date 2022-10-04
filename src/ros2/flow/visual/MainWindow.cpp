@@ -82,15 +82,11 @@ void MainWindow::glfw_draw() {
     }
 
     glfwMakeContextCurrent(m_window);
+    glfwPollEvents();
 
     draw();
 
     glfwSwapBuffers(m_window);
 }
-
-//std::set<MainWindow*> & MainWindow::getWindows() {
-//    static std::set<MainWindow*> s_windows;
-//    return s_windows;
-//}
 
 }

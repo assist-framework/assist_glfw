@@ -49,9 +49,10 @@ static void initPlugin(void) {
 #endif
 #endif
 
-    ros2::flow::helper::Scheduler::addScheduler(get_gl_main_context(),[=]() {
-       glfwPollEvents();
-    },10);
+//    ros2::flow::helper::Scheduler::addScheduler(get_gl_main_context(),[=]() {
+//        glfwMakeContextCurrent(s_main_window);
+//       glfwPollEvents();
+//    },10);
 
 
     ros2::flow::helper::Scheduler::addCleanup(get_gl_main_context(),[=]() {

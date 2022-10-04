@@ -14,7 +14,6 @@ public:
 
     template<class WINDOW, class... Vargs>
     static MainWindow * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
-//    MainWindow * MainWindow::create(Context * fc, bool closeOnQuit) {
         MainWindow * mw = new WINDOW(args...);
 
         if (! mw->glfw_init(name, closeOnQuit,freq)) {
@@ -38,8 +37,6 @@ protected:
     bool glfw_init(const char * name, bool closeOnQuit = true, double f = 20);
 
     void glfw_draw();
-
-    MainWindow();
 
     GLFWwindow* m_window;
     bool m_closeOnQuit;
