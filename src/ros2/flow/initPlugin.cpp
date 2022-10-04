@@ -32,12 +32,10 @@ static void initPlugin(void) {
 #endif
 #endif
 
-    ros2::flow::helper::Scheduler::addScheduler(mw,[=]() {
-        glfwMakeContextCurrent(mw);
-        glfwPollEvents();
-    },20);
-
-
+//    ros2::flow::helper::Scheduler::addScheduler(mw,[=]() {
+//        glfwMakeContextCurrent(mw);
+//        glfwPollEvents();
+//    },20);
 
     ros2::flow::helper::Scheduler::addCleanup(mw,[=]() {
         glfwTerminate();

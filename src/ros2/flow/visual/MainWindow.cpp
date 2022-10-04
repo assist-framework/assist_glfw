@@ -82,7 +82,7 @@ void MainWindow::glfw_draw() {
 
     glfwMakeContextCurrent(m_window);
 
-//    glfwPollEvents();
+    glfwPollEvents();
 
     double clear_color[4] = {0.125f, 0.125f, 0.125f, 1.00f};
     glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
