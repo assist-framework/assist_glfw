@@ -64,7 +64,7 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     }
 
     if (init()) {
-        ros2::flow::helper::Scheduler::addScheduler(this,std::bind(&MainWindow::glfw_draw,this),f);
+        ros2::flow::helper::Scheduler::addScheduler(this,name,std::bind(&MainWindow::glfw_draw,this),f);
         return true;
     } else return false;
 }
