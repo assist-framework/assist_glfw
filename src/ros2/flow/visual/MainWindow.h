@@ -32,6 +32,8 @@ public:
 
     void setFrequency(double f);
 
+//    bool hasFocus();
+
 protected:
 
     bool glfw_init(const char * name, bool closeOnQuit = true, double f = 20);
@@ -40,7 +42,7 @@ protected:
 
     GLFWwindow* m_window;
     bool m_closeOnQuit;
-    const char * m_name;
+//    const char * m_name;
 };
 
 }

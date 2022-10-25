@@ -8,6 +8,17 @@
 
 namespace ros2::flow::visual {
 
+//static GLFWwindow* s_focusedWindow = NULL;
+
+//static void window_focus_callback(GLFWwindow* window, int focused)
+//{
+//    if (focused) {
+//        s_focusedWindow = window;
+//    }
+
+//    std::cout << "FOCUS : " << s_focusedWindow << " " << focused << std::endl;
+//}
+
 //extern GLenum init_glew();
 GLFWwindow* MainWindow::get_gl_main_context() {
     //Never delete this context
@@ -24,6 +35,11 @@ GLFWwindow* MainWindow::get_gl_main_context() {
         s_main_window = glfwCreateWindow(800, 600, "main context", NULL, NULL);
 
         glfwWindowHint(GLFW_VISIBLE, true);
+
+//        ros2::flow::helper::Scheduler::addScheduler(s_main_window,"glfw key",[=]() {
+//            glfwMakeContextCurrent(s_main_window);
+//            glfwPollEvents();
+//        },30);
 
         if (! s_main_window) {
             std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
@@ -42,21 +58,25 @@ MainWindow::~MainWindow() {
     if (m_window)
         glfwDestroyWindow(m_window);
 
-    if (m_closeOnQuit)
-        ros2::flow::helper::Scheduler::stop();
+//    if (m_closeOnQuit)
+//        ros2::flow::helper::Scheduler::stop();
 }
 
 bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     m_closeOnQuit = closeOnQuit;
-    m_name = name;
+//    m_name = name;
     //share opengl context
     m_window = glfwCreateWindow(1280, 720, name, NULL, get_gl_main_context());
+
 
     if (!m_window) {
         std::cerr << "Cannot create glfw MainWindow" << std::endl;
         return false;
     }
     glfwMakeContextCurrent(m_window);
+
+//    glfwSetWindowFocusCallback(m_window, window_focus_callback);
+//    s_focusedWindow=m_window;
 
     if (glewInit()) {
         std::cerr << "cannot init_glew" << std::endl;
@@ -66,13 +86,19 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     if (init()) {
         ros2::flow::helper::Scheduler::addScheduler(this,name,std::bind(&MainWindow::glfw_draw,this),f);
         return true;
-    } else return false;
+    }
+
+    return false;
 }
 
 void MainWindow::setFrequency(double f) {
     auto data = ros2::flow::helper::Scheduler::getSchedulingData(this);
     data.m_desiredEllapsedTime = f;
 }
+
+//bool MainWindow::hasFocus() {
+//    return m_window == s_focusedWindow;
+//}
 
 void MainWindow::glfw_draw() {
     if (glfwWindowShouldClose(m_window)) {
