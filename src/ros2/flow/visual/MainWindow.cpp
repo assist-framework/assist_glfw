@@ -58,8 +58,8 @@ MainWindow::~MainWindow() {
     if (m_window)
         glfwDestroyWindow(m_window);
 
-//    if (m_closeOnQuit)
-//        ros2::flow::helper::Scheduler::stop();
+    if (m_closeOnQuit)
+        ros2::flow::helper::Scheduler::stop();
 }
 
 bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
