@@ -53,7 +53,11 @@ GLFWwindow* MainWindow::get_gl_main_context() {
 }
 
 MainWindow::~MainWindow() {
-    ros2::flow::helper::Scheduler::removeScheduler(this);
+    ros2::flow::helper::Scheduler::executeAsync(std::bind(& ros2::flow::helper::Scheduler::removeScheduler,this));
+	//Executing it asynchronously to avoid segfault :
+	// Indeed this destructor is always called during the mainWindow callback, but after the callback, the iterator pointing to its Scheduler::SchedulingData
+	// in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
+	// But it is safe to do it asynchronously because it is never accessed again before the asynchronous execution.
 
     if (m_window)
         glfwDestroyWindow(m_window);
