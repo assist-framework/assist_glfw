@@ -1,13 +1,13 @@
-#include <ros2/flow/helper/PluginRepository.h>
+#include <assist/core/helper/PluginRepository.h>
 #include <memory>
 #include <string.h>
 #include <thread>
 #include <iostream>
-#include <ros2/flow/helper/Scheduler.h>
+#include <assist/core/helper/Scheduler.h>
 #include <GLFW/glfw3.h>
-#include <ros2/flow/visual/MainWindow.h>
+#include <assist/core/visual/MainWindow.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
@@ -32,12 +32,12 @@ static void initPlugin(void) {
 #endif
 #endif
 
-//    ros2::flow::helper::Scheduler::addScheduler(mw,[=]() {
+//    assist::core::helper::Scheduler::addScheduler(mw,[=]() {
 //        glfwMakeContextCurrent(mw);
 //        glfwPollEvents();
 //    },20);
 
-    ros2::flow::helper::Scheduler::addCleanup(mw,[=]() {
+    assist::core::helper::Scheduler::addCleanup(mw,[=]() {
         glfwTerminate();
     });
 }

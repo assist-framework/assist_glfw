@@ -4,5 +4,5 @@
 @PACKAGE_INIT@
 
 
-find_package(ros2_flow REQUIRED)
+find_package(assist_core REQUIRED)
 find_package(glfw3 3.3 REQUIRED)

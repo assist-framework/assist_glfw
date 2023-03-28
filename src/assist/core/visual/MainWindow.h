@@ -1,11 +1,11 @@
 #pragma once
 
 #include <memory>
-#include <ros2/flow/Context.h>
+#include <assist/core/Context.h>
 
 class GLFWwindow;
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 class MainWindow {
 public:

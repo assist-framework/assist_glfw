@@ -1,12 +1,12 @@
 #include <GL/glew.h>
 
-#include <ros2/flow/visual/MainWindow.h>
-#include <ros2/flow/helper/Scheduler.h>
+#include <assist/core/visual/MainWindow.h>
+#include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <GLFW/glfw3.h>
-#include <ros2/flow/helper/Scheduler.h>
+#include <assist/core/helper/Scheduler.h>
 
-namespace ros2::flow::visual {
+namespace assist::core::visual {
 
 //static GLFWwindow* s_focusedWindow = NULL;
 
@@ -36,7 +36,7 @@ GLFWwindow* MainWindow::get_gl_main_context() {
 
         glfwWindowHint(GLFW_VISIBLE, true);
 
-//        ros2::flow::helper::Scheduler::addScheduler(s_main_window,"glfw key",[=]() {
+//        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",[=]() {
 //            glfwMakeContextCurrent(s_main_window);
 //            glfwPollEvents();
 //        },30);
@@ -53,7 +53,7 @@ GLFWwindow* MainWindow::get_gl_main_context() {
 }
 
 MainWindow::~MainWindow() {
-    ros2::flow::helper::Scheduler::executeAsync(std::bind(& ros2::flow::helper::Scheduler::removeScheduler,this));
+    assist::core::helper::Scheduler::executeAsync(std::bind(& assist::core::helper::Scheduler::removeScheduler,this));
 	//Executing it asynchronously to avoid segfault :
 	// Indeed this destructor is always called during the mainWindow callback, but after the callback, the iterator pointing to its Scheduler::SchedulingData
 	// in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
@@ -63,7 +63,7 @@ MainWindow::~MainWindow() {
         glfwDestroyWindow(m_window);
 
     if (m_closeOnQuit)
-        ros2::flow::helper::Scheduler::stop();
+        assist::core::helper::Scheduler::stop();
 }
 
 bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
@@ -88,7 +88,7 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     }
 
     if (init()) {
-        ros2::flow::helper::Scheduler::addScheduler(this,name,std::bind(&MainWindow::glfw_draw,this),f);
+        assist::core::helper::Scheduler::addScheduler(this,name,std::bind(&MainWindow::glfw_draw,this),f);
         return true;
     }
 
@@ -96,7 +96,7 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
 }
 
 void MainWindow::setFrequency(double f) {
-    auto data = ros2::flow::helper::Scheduler::getSchedulingData(this);
+    auto data = assist::core::helper::Scheduler::getSchedulingData(this);
     data.m_desiredEllapsedTime = f;
 }
 

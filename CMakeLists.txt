@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_glfw)
+project(assist_glfw)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
@@ -16,13 +16,13 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_flow REQUIRED)
+find_package(assist_core REQUIRED)
 find_package(glfw3 3.3 REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
            
 target_link_libraries(${PROJECT_NAME} 
-                      ros2_flow
+                      assist_core
                       glfw
                       GL GLU GLEW
                       )
