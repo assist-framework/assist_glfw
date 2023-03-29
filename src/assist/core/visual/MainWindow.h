@@ -5,7 +5,7 @@
 
 class GLFWwindow;
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 class MainWindow {
 public:

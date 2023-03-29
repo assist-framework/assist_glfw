@@ -6,7 +6,7 @@
 #include <GLFW/glfw3.h>
 #include <assist/core/helper/Scheduler.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 //static GLFWwindow* s_focusedWindow = NULL;
 

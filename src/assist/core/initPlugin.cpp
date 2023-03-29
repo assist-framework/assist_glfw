@@ -7,7 +7,7 @@
 #include <GLFW/glfw3.h>
 #include <assist/core/visual/MainWindow.h>
 
-namespace assist::core::visual {
+namespace assist::visual {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
