@@ -7,6 +7,13 @@
 #include <GLFW/glfw3.h>
 #include <assist/core/visual/MainWindow.h>
 
+#define Q(x) #x
+#define QUOTE(x) Q(x)
+
+#ifdef AUTOLOAD
+static const char * autoload="autoload=[" QUOTE(AUTOLOAD)"]";
+#endif
+
 namespace assist::visual {
 
 static void initPlugin(void) __attribute__((constructor));
