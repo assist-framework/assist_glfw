@@ -124,4 +124,21 @@ void MainWindow::glfw_draw() {
     glfwSwapBuffers(m_window);
 }
 
+
+static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
+
+static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->mouseCallback(button,action,mods);
+    }
+}
+
+void MainWindow::setupCallback(MainWindow * mw) {
+    s_callback_windows[mw->m_window] = mw;
+    glfwSetMouseButtonCallback(mw->m_window, &mouse_button_callback);
+}
+
+
+
 }
