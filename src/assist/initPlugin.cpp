@@ -5,7 +5,7 @@
 #include <iostream>
 #include <assist/core/helper/Scheduler.h>
 #include <GLFW/glfw3.h>
-#include <assist/core/visual/MainWindow.h>
+#include <assist/visual/MainWindow.h>
 
 #define Q(x) #x
 #define QUOTE(x) Q(x)

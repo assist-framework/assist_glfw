@@ -1,6 +1,6 @@
 #include <GL/glew.h>
 
-#include <assist/core/visual/MainWindow.h>
+#include <assist/visual/MainWindow.h>
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <GLFW/glfw3.h>
