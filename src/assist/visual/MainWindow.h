@@ -33,9 +33,17 @@ public:
 
     void setFrequency(double f);
 
-    virtual void mouseCallback(int /*button*/, int /*action*/, int /*mods*/) {
-        std::cout << m_window << std::endl;
-    }
+    virtual void mouse_button_callback(int /*button*/, int /*action*/, int /*mods*/) {}
+
+    virtual void cursor_position_callback(double /*xpos*/, double /*ypos*/) {}
+
+    virtual void scroll_callback(double /*xoffset*/, double /*yoffset*/) {}
+
+    virtual void cursor_enter_callback(int /*entered*/) {}
+
+    virtual void key_callback(int /*key*/, int /*scancode*/, int /*action*/, int /*mods*/) {}
+
+    virtual void character_callback(unsigned int /*codepoint*/) {}
 
 protected:
 

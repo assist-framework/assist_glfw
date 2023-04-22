@@ -36,10 +36,10 @@ GLFWwindow* MainWindow::get_gl_main_context() {
 
         glfwWindowHint(GLFW_VISIBLE, true);
 
-//        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",[=]() {
-//            glfwMakeContextCurrent(s_main_window);
-//            glfwPollEvents();
-//        },30);
+        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",[=]() {
+            glfwMakeContextCurrent(s_main_window);
+            glfwPollEvents();
+        },30);
 
         if (! s_main_window) {
             std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
@@ -112,7 +112,7 @@ void MainWindow::glfw_draw() {
 
     glfwMakeContextCurrent(m_window);
 
-    glfwPollEvents();
+//    glfwPollEvents();
 
     double clear_color[4] = {0.125f, 0.125f, 0.125f, 1.00f};
     glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
@@ -127,16 +127,57 @@ void MainWindow::glfw_draw() {
 
 static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
 
-static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
     auto it=s_callback_windows.find(window);
     if (it!=s_callback_windows.cend()) {
-        it->second->mouseCallback(button,action,mods);
+        it->second->mouse_button_callback(button,action,mods);
     }
 }
 
+static void s_cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->cursor_position_callback(xpos,ypos);
+    }
+}
+
+static void s_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->scroll_callback(xoffset,yoffset);
+    }
+}
+
+static void s_cursor_enter_callback(GLFWwindow* window, int entered) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->cursor_enter_callback(entered);
+    }
+}
+
+static void s_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->key_callback(key,scancode,action,mods);
+    }
+}
+
+static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->character_callback(codepoint);
+    }
+}
+
+
 void MainWindow::setupCallback(MainWindow * mw) {
     s_callback_windows[mw->m_window] = mw;
-    glfwSetMouseButtonCallback(mw->m_window, &mouse_button_callback);
+    glfwSetMouseButtonCallback(mw->m_window, &s_mouse_button_callback);
+    glfwSetCursorPosCallback(mw->m_window, &s_cursor_position_callback);
+    glfwSetScrollCallback(mw->m_window, &s_scroll_callback);
+    glfwSetCursorEnterCallback(mw->m_window, &s_cursor_enter_callback);
+    glfwSetKeyCallback(mw->m_window, &s_key_callback);
+    glfwSetCharCallback(mw->m_window, &s_character_callback);
 }
 
 
