@@ -18,6 +18,62 @@ namespace assist::visual {
 
 //    std::cout << "FOCUS : " << s_focusedWindow << " " << focused << std::endl;
 //}
+static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
+
+static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->mouse_button_callback(button,action,mods);
+    }
+}
+
+static void s_cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->cursor_position_callback(xpos,ypos);
+    }
+}
+
+static void s_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->scroll_callback(xoffset,yoffset);
+    }
+}
+
+static void s_cursor_enter_callback(GLFWwindow* window, int entered) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->cursor_enter_callback(entered);
+    }
+}
+
+static void s_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->key_callback(key,scancode,action,mods);
+    }
+}
+
+static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->character_callback(codepoint);
+    }
+}
+
+
+void MainWindow::setupCallback(MainWindow * mw) {
+    s_callback_windows[mw->m_window] = mw;
+    glfwSetMouseButtonCallback(mw->m_window, &s_mouse_button_callback);
+    glfwSetCursorPosCallback(mw->m_window, &s_cursor_position_callback);
+    glfwSetScrollCallback(mw->m_window, &s_scroll_callback);
+    glfwSetCursorEnterCallback(mw->m_window, &s_cursor_enter_callback);
+    glfwSetKeyCallback(mw->m_window, &s_key_callback);
+    glfwSetCharCallback(mw->m_window, &s_character_callback);
+}
+
+
 
 //extern GLenum init_glew();
 GLFWwindow* MainWindow::get_gl_main_context() {
@@ -58,12 +114,14 @@ MainWindow::~MainWindow() {
 	// Indeed this destructor is always called during the mainWindow callback, but after the callback, the iterator pointing to its Scheduler::SchedulingData
 	// in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
 	// But it is safe to do it asynchronously because it is never accessed again before the asynchronous execution.
+    s_callback_windows.erase(this->m_window);
 
     if (m_window)
         glfwDestroyWindow(m_window);
 
     if (m_closeOnQuit)
         assist::core::helper::Scheduler::stop();
+
 }
 
 bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
@@ -125,60 +183,6 @@ void MainWindow::glfw_draw() {
 }
 
 
-static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
-
-static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->mouse_button_callback(button,action,mods);
-    }
-}
-
-static void s_cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->cursor_position_callback(xpos,ypos);
-    }
-}
-
-static void s_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->scroll_callback(xoffset,yoffset);
-    }
-}
-
-static void s_cursor_enter_callback(GLFWwindow* window, int entered) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->cursor_enter_callback(entered);
-    }
-}
-
-static void s_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->key_callback(key,scancode,action,mods);
-    }
-}
-
-static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->character_callback(codepoint);
-    }
-}
-
-
-void MainWindow::setupCallback(MainWindow * mw) {
-    s_callback_windows[mw->m_window] = mw;
-    glfwSetMouseButtonCallback(mw->m_window, &s_mouse_button_callback);
-    glfwSetCursorPosCallback(mw->m_window, &s_cursor_position_callback);
-    glfwSetScrollCallback(mw->m_window, &s_scroll_callback);
-    glfwSetCursorEnterCallback(mw->m_window, &s_cursor_enter_callback);
-    glfwSetKeyCallback(mw->m_window, &s_key_callback);
-    glfwSetCharCallback(mw->m_window, &s_character_callback);
-}
 
 
 
