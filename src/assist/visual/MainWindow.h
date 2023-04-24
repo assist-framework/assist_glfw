@@ -7,7 +7,7 @@ class GLFWwindow;
 
 namespace assist::visual {
 
-class MainWindow {
+class MainWindow : public core::InternalDataOwner {
 public:
     template<class WINDOW, class... Vargs>
     static MainWindow * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
@@ -28,6 +28,32 @@ public:
     virtual void draw() {}
 
     virtual bool init() { return true; }
+
+    class MainWindowParams : public core::InternalDataContainer::InternalDataWithParams {
+    public:
+        Params<double> d_frequency;
+
+        MainWindowParams(MainWindow * m)
+        : d_frequency(initParams(&d_frequency, 25.0, "ell", "frequency"))
+        , m_mw(m) {
+            d_frequency.addCallback([&](){
+                std::cout << "CALL BACK" << std::endl;
+                core::helper::Scheduler::getSchedulingData(m_mw).m_desiredEllapsedTime = d_frequency.getValue();
+            });
+        }
+
+        MainWindow * m_mw;
+    };
+
+    MainWindow(const char * n)
+    : m_name(n)
+    , m_internalData(this) {
+        m_internalData.get_or_create<MainWindowParams>(this);
+    }
+
+    core::InternalDataContainer & internalData() override {
+        return m_internalData;
+    }
 
     virtual ~MainWindow();
 
@@ -55,6 +81,8 @@ protected:
 
     GLFWwindow* m_window;
     bool m_closeOnQuit;
+    std::string m_name;
+    core::InternalDataContainer m_internalData;
 };
 
 }
