@@ -62,6 +62,12 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
     }
 }
 
+static void s_window_size_callback(GLFWwindow* window, int width, int height) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->window_size_callback(width,height);
+    }
+}
 
 void MainWindow::setupCallback(MainWindow * mw) {
     s_callback_windows[mw->m_window] = mw;
@@ -71,6 +77,12 @@ void MainWindow::setupCallback(MainWindow * mw) {
     glfwSetCursorEnterCallback(mw->m_window, &s_cursor_enter_callback);
     glfwSetKeyCallback(mw->m_window, &s_key_callback);
     glfwSetCharCallback(mw->m_window, &s_character_callback);
+    glfwSetWindowSizeCallback(mw->m_window, &s_window_size_callback);
+
+
+    int width, height;
+    glfwGetWindowSize(mw->m_window, &width, &height);
+    mw->window_size_callback(width,height);
 }
 
 

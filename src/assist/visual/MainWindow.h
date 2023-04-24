@@ -20,6 +20,8 @@ public:
 
         MainWindow::setupCallback(mw);
 
+
+
         return mw;
     }
 
@@ -70,6 +72,8 @@ public:
     virtual void key_callback(int /*key*/, int /*scancode*/, int /*action*/, int /*mods*/) {}
 
     virtual void character_callback(unsigned int /*codepoint*/) {}
+
+    virtual void window_size_callback(int /*width*/, int /*height*/) {}
 
 protected:
 
