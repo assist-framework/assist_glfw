@@ -39,7 +39,6 @@ public:
         : d_frequency(initParams(&d_frequency, 25.0, "ell", "frequency"))
         , m_mw(m) {
             d_frequency.addCallback([&](){
-                std::cout << "CALL BACK" << std::endl;
                 core::helper::Scheduler::getSchedulingData(m_mw).m_desiredEllapsedTime = d_frequency.getValue();
             });
         }
@@ -74,6 +73,10 @@ public:
     virtual void character_callback(unsigned int /*codepoint*/) {}
 
     virtual void window_size_callback(int /*width*/, int /*height*/) {}
+
+    static std::map<GLFWwindow*, MainWindow*> & getMainWindows();
+
+    inline const std::string & getName() { return m_name; }
 
 protected:
 

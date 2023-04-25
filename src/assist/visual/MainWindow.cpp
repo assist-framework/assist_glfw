@@ -20,6 +20,7 @@ namespace assist::visual {
 //}
 static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
 
+
 static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
     auto it=s_callback_windows.find(window);
     if (it!=s_callback_windows.cend()) {
@@ -68,6 +69,11 @@ static void s_window_size_callback(GLFWwindow* window, int width, int height) {
         it->second->window_size_callback(width,height);
     }
 }
+
+std::map<GLFWwindow*, MainWindow*> & MainWindow::getMainWindows() {
+    return s_callback_windows;
+}
+
 
 void MainWindow::setupCallback(MainWindow * mw) {
     s_callback_windows[mw->m_window] = mw;
