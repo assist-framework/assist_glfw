@@ -181,7 +181,7 @@ void MainWindow::setFrequency(double f) {
 //}
 
 void MainWindow::glfw_draw() {
-    if (glfwWindowShouldClose(m_window)) {
+    if (glfwWindowShouldClose(m_window) || m_want_to_close) {
         delete this;
         return;
     }
@@ -198,6 +198,10 @@ void MainWindow::glfw_draw() {
     draw();
 
     glfwSwapBuffers(m_window);
+}
+
+void MainWindow::close_window() {
+    m_want_to_close = true;
 }
 
 

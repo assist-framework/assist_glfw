@@ -48,7 +48,8 @@ public:
 
     MainWindow(const char * n)
     : m_name(n)
-    , m_internalData(this) {
+    , m_internalData(this)
+    , m_want_to_close(false) {
         m_internalData.get_or_create<MainWindowParams>(this);
     }
 
@@ -78,6 +79,8 @@ public:
 
     inline const std::string & getName() { return m_name; }
 
+    void close_window();
+
 protected:
 
     bool glfw_init(const char * name, bool closeOnQuit = true, double f = 20);
@@ -87,9 +90,9 @@ protected:
     static void setupCallback(MainWindow * mw);
 
     GLFWwindow* m_window;
-    bool m_closeOnQuit;
     std::string m_name;
     core::InternalDataContainer m_internalData;
+    bool m_closeOnQuit,m_want_to_close;
 };
 
 }
