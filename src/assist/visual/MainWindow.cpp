@@ -181,10 +181,13 @@ void MainWindow::setFrequency(double f) {
 //}
 
 void MainWindow::glfw_draw() {
-    if (glfwWindowShouldClose(m_window) || m_want_to_close) {
-        delete this;
+    if (glfwWindowShouldClose(m_window)) {
+        close_window();
         return;
     }
+
+    if (m_want_to_close)
+        return;
 
     glfwMakeContextCurrent(m_window);
 
@@ -201,7 +204,13 @@ void MainWindow::glfw_draw() {
 }
 
 void MainWindow::close_window() {
+    if (m_want_to_close) return;
+
     m_want_to_close = true;
+
+    assist::core::helper::Scheduler::executeLater([&]() {
+        delete this;
+    });
 }
 
 
