@@ -81,6 +81,10 @@ public:
 
     void close_window();
 
+    const std::type_info& getTypeInfo() const {
+        return typeid(*this);
+    }
+
 protected:
 
     bool glfw_init(const char * name, bool closeOnQuit = true, double f = 20);
