@@ -171,11 +171,6 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     return false;
 }
 
-void MainWindow::setFrequency(double f) {
-    auto data = assist::core::helper::Scheduler::getSchedulingData(this);
-    data.m_desiredEllapsedTime = f;
-}
-
 //bool MainWindow::hasFocus() {
 //    return m_window == s_focusedWindow;
 //}
@@ -214,6 +209,21 @@ void MainWindow::close_window() {
 }
 
 
+void MainWindow::setName(const std::string & name) {
+    m_name = name;
+    glfwSetWindowTitle(m_window,m_name.c_str());
+}
+
+double MainWindow::getFrequency() {
+    auto data = assist::core::helper::Scheduler::getSchedulingData(this);
+    if (data) return data->m_desiredEllapsedTime;
+    else return 0.0;
+}
+
+void MainWindow::setFrequency(double f) {
+    auto data = assist::core::helper::Scheduler::getSchedulingData(this);
+    if (data) data->m_desiredEllapsedTime = f;
+}
 
 
 

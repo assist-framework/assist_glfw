@@ -10,8 +10,8 @@ namespace assist::visual {
 class MainWindow : public core::InternalDataOwner {
 public:
     template<class WINDOW, class... Vargs>
-    static MainWindow * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
-        MainWindow * mw = new WINDOW(args...);
+    static WINDOW * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
+        WINDOW * mw = new WINDOW(args...);
 
         if (! mw->glfw_init(name, closeOnQuit,freq)) {
             delete mw;
@@ -19,8 +19,6 @@ public:
         }
 
         MainWindow::setupCallback(mw);
-
-
 
         return mw;
     }
@@ -31,35 +29,32 @@ public:
 
     virtual bool init() { return true; }
 
-    class MainWindowParams : public core::InternalDataContainer::InternalDataWithParams {
-    public:
-        Params<double> d_frequency;
+//    class MainWindowParams : public core::InternalDataContainer::InternalDataWithParams {
+//    public:
+//        Params<double> d_frequency;
 
-        MainWindowParams(MainWindow * m)
-        : d_frequency(initParams(&d_frequency, 25.0, "ell", "frequency"))
-        , m_mw(m) {
-            d_frequency.addCallback([&](){
-                core::helper::Scheduler::getSchedulingData(m_mw).m_desiredEllapsedTime = d_frequency.getValue();
-            });
-        }
+//        MainWindowParams(MainWindow * m)
+//        : d_frequency(initParams(&d_frequency, 25.0, "ell", "frequency"))
+//        , m_mw(m) {
+//            d_frequency.addCallback([&](){
+//                core::helper::Scheduler::getSchedulingData(m_mw).m_desiredEllapsedTime = d_frequency.getValue();
+//            });
+//        }
 
-        MainWindow * m_mw;
-    };
+//        MainWindow * m_mw;
+//    };
 
     MainWindow(const char * n)
     : m_name(n)
     , m_internalData(this)
-    , m_want_to_close(false) {
-        m_internalData.get_or_create<MainWindowParams>(this);
-    }
+    , m_want_to_close(false)
+    , m_frequency(25.0) {}
 
     core::InternalDataContainer & internalData() override {
         return m_internalData;
     }
 
     virtual ~MainWindow();
-
-    void setFrequency(double f);
 
     virtual void mouse_button_callback(int /*button*/, int /*action*/, int /*mods*/) {}
 
@@ -79,6 +74,12 @@ public:
 
     inline const std::string & getName() { return m_name; }
 
+    void setName(const std::string & name);
+
+    double getFrequency();
+
+    void setFrequency(double f);
+
     void close_window();
 
     const std::type_info& getTypeInfo() const {
@@ -95,6 +96,7 @@ protected:
 
     GLFWwindow* m_window;
     std::string m_name;
+    double m_frequency;
     core::InternalDataContainer m_internalData;
     bool m_closeOnQuit,m_want_to_close;
 };
