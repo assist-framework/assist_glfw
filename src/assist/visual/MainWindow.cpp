@@ -119,23 +119,18 @@ GLFWwindow* MainWindow::get_gl_main_context() {
             // in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
             // But it is safe to do it asynchronously because it is never accessed again before the asynchronous execution.
 
-            std::set<GLFWwindow*> toDelete_glfw;
-            std::set<MainWindow*> toDelete_mw;
+            std::set<MainWindow*> toDelete;
             for(auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
                 if (it->second->m_want_to_close) {
-                    toDelete_glfw.insert(it->first);
-                    toDelete_mw.insert(it->second);
+                    toDelete.insert(it->second);
                     assist::core::helper::Scheduler::removeScheduler(it->second);
                     glfwDestroyWindow(it->first);
 
                 }
             }
 
-            for (auto it=toDelete_glfw.begin();it!=toDelete_glfw.end();it++) {
-                s_callback_windows.erase(*it);
-            }
-
-            for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
+            for (auto it=toDelete.begin();it!=toDelete.end();it++) {
+                s_callback_windows.erase((*it)->m_window);
                 delete (*it); // now we can safely delete the pointer
             }
         },30);
@@ -197,7 +192,7 @@ void MainWindow::glfw_draw() {
     if (m_want_to_close) return;
 
     if (glfwWindowShouldClose(m_window)) {
-        m_want_to_close = true;
+        close_window();
         return;
     }
 
@@ -217,6 +212,7 @@ void MainWindow::glfw_draw() {
 
 void MainWindow::close_window() {
     m_want_to_close = true;
+    assist::core::helper::Scheduler::removeScheduler(this);
 }
 
 
