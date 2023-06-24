@@ -11,9 +11,9 @@ class MainWindow : public core::InternalDataOwner {
 public:
     template<class WINDOW, class... Vargs>
     static WINDOW * create(const char * name, bool closeOnQuit, double freq, Vargs... args) {
-        WINDOW * mw = new WINDOW(args...);
+        WINDOW * mw = new WINDOW(name, args...);
 
-        if (! mw->glfw_init(name, closeOnQuit,freq)) {
+        if (! mw->glfw_init(closeOnQuit,freq)) {
             delete mw;
             return NULL;
         }
@@ -46,9 +46,10 @@ public:
 
     MainWindow(const char * n)
     : m_name(n)
+    , m_frequency(25.0)
     , m_internalData(this)
     , m_want_to_close(false)
-    , m_frequency(25.0) {}
+    , m_closeOnQuit(false) {}
 
     core::InternalDataContainer & internalData() override {
         return m_internalData;
@@ -88,7 +89,7 @@ public:
 
 protected:
 
-    bool glfw_init(const char * name, bool closeOnQuit = true, double f = 20);
+    bool glfw_init(bool closeOnQuit = true, double f = 20);
 
     void glfw_draw();
 
@@ -98,7 +99,8 @@ protected:
     std::string m_name;
     double m_frequency;
     core::InternalDataContainer m_internalData;
-    bool m_closeOnQuit,m_want_to_close;
+    bool m_want_to_close;
+    bool m_closeOnQuit;
 };
 
 }

@@ -155,11 +155,11 @@ MainWindow::~MainWindow() {
         assist::core::helper::Scheduler::stop();
 }
 
-bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
+bool MainWindow::glfw_init(bool closeOnQuit, double f) {
     m_closeOnQuit = closeOnQuit;
 //    m_name = name;
     //share opengl context
-    m_window = glfwCreateWindow(1280, 720, name, NULL, get_gl_main_context());
+    m_window = glfwCreateWindow(1280, 720, m_name.c_str(), NULL, get_gl_main_context());
 
 
     if (!m_window) {
@@ -177,7 +177,7 @@ bool MainWindow::glfw_init(const char * name, bool closeOnQuit,double f) {
     }
 
     if (init()) {
-        assist::core::helper::Scheduler::addScheduler(this,name,std::bind(&MainWindow::glfw_draw,this),f);
+        assist::core::helper::Scheduler::addScheduler(this,m_name.c_str(),std::bind(&MainWindow::glfw_draw,this),f);
         return true;
     }
 
