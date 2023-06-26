@@ -29,21 +29,6 @@ public:
 
     virtual bool init() { return true; }
 
-//    class MainWindowParams : public core::InternalDataContainer::InternalDataWithParams {
-//    public:
-//        Params<double> d_frequency;
-
-//        MainWindowParams(MainWindow * m)
-//        : d_frequency(initParams(&d_frequency, 25.0, "ell", "frequency"))
-//        , m_mw(m) {
-//            d_frequency.addCallback([&](){
-//                core::helper::Scheduler::getSchedulingData(m_mw).m_desiredEllapsedTime = d_frequency.getValue();
-//            });
-//        }
-
-//        MainWindow * m_mw;
-//    };
-
     MainWindow(const char * n)
     : m_name(n)
     , m_frequency(25.0)
