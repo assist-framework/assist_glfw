@@ -66,7 +66,16 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
 static void s_window_size_callback(GLFWwindow* window, int width, int height) {
     auto it=s_callback_windows.find(window);
     if (it!=s_callback_windows.cend()) {
+        it->second->setSize(width,height);
         it->second->window_size_callback(width,height);
+    }
+}
+
+static void s_window_pos_callback(GLFWwindow* window, int xpos, int ypos) {
+    auto it=s_callback_windows.find(window);
+    if (it!=s_callback_windows.cend()) {
+        it->second->setPos(xpos,ypos);
+        it->second->window_pos_callback(xpos,ypos);
     }
 }
 
@@ -74,8 +83,45 @@ std::map<GLFWwindow*, MainWindow*> & MainWindow::getMainWindows() {
     return s_callback_windows;
 }
 
+int MainWindow::getPosX() { return m_pos_x; }
 
-void MainWindow::setupCallback(MainWindow * mw) {
+int MainWindow::getPosY() { return m_pos_y; }
+
+int MainWindow::getSizeW() { return m_size_w; }
+
+int MainWindow::getSizeH() { return m_size_h; }
+
+void MainWindow::setPos(int x,int y) {
+    m_pos_x = x;
+    m_pos_y = y;
+}
+
+void MainWindow::setSize(int w,int h) {
+    m_size_w = w;
+    m_size_h = h;
+}
+
+void MainWindow::setPosX(int x) {
+    m_pos_x = x;
+    glfwSetWindowPos(m_window, m_pos_x, m_pos_y);
+}
+
+void MainWindow::setPosY(int y) {
+    m_pos_y = y;
+    glfwSetWindowPos(m_window, m_pos_x, m_pos_y);
+}
+
+void MainWindow::setSizeW(int w) {
+    m_size_w = w;
+    glfwSetWindowSize(m_window, m_size_w, m_size_h);
+}
+
+void MainWindow::setSizeH(int h) {
+    m_size_h = h;
+    glfwSetWindowSize(m_window, m_size_w, m_size_h);
+}
+
+void MainWindow::setupCallback(MainWindow * mw,double f) {
     s_callback_windows[mw->m_window] = mw;
     glfwSetMouseButtonCallback(mw->m_window, &s_mouse_button_callback);
     glfwSetCursorPosCallback(mw->m_window, &s_cursor_position_callback);
@@ -83,14 +129,40 @@ void MainWindow::setupCallback(MainWindow * mw) {
     glfwSetCursorEnterCallback(mw->m_window, &s_cursor_enter_callback);
     glfwSetKeyCallback(mw->m_window, &s_key_callback);
     glfwSetCharCallback(mw->m_window, &s_character_callback);
+    glfwSetWindowPosCallback(mw->m_window, &s_window_pos_callback);
     glfwSetWindowSizeCallback(mw->m_window, &s_window_size_callback);
 
+//    int width, height;
+//    glfwSetWindowPos(mw->m_window, 100, 100);
 
-    int width, height;
-    glfwGetWindowSize(mw->m_window, &width, &height);
-    mw->window_size_callback(width,height);
+//    mw->window_size_callback(width,height);
+//    mw->m_window->m_frequency = f;
+    glfwGetWindowPos(mw->m_window, &mw->m_pos_x, &mw->m_pos_y);
+    glfwGetWindowSize(mw->m_window, &mw->m_size_w, &mw->m_size_h);
+
+    assist::core::helper::Scheduler::addScheduler(mw,mw->getName().c_str(),
+                                                  std::bind(&MainWindow::glfw_draw,mw),f);
 }
 
+
+
+void MainWindow::setupCallback(MainWindow * mw,double f,unsigned x,unsigned y,unsigned w,unsigned h) {
+    mw->setPos(x,y);
+    mw->setSize(w,h);
+
+    glfwSetWindowPos(mw->m_window, mw->m_pos_x, mw->m_pos_y);
+    glfwSetWindowSize(mw->m_window, mw->m_size_w, mw->m_size_h);
+
+    setupCallback(mw,f);
+}
+
+void MainWindow::setupCallback(MainWindow * mw,double f,unsigned w,unsigned h) {
+    mw->setSize(w,h);
+
+    glfwSetWindowSize(mw->m_window, mw->m_size_w, mw->m_size_h);
+
+    setupCallback(mw,f);
+}
 
 
 //extern GLenum init_glew();
@@ -155,12 +227,11 @@ MainWindow::~MainWindow() {
         assist::core::helper::Scheduler::stop();
 }
 
-bool MainWindow::glfw_init(bool closeOnQuit, double f) {
+bool MainWindow::glfw_init(bool closeOnQuit) {
     m_closeOnQuit = closeOnQuit;
 //    m_name = name;
     //share opengl context
     m_window = glfwCreateWindow(1280, 720, m_name.c_str(), NULL, get_gl_main_context());
-
 
     if (!m_window) {
         std::cerr << "Cannot create glfw MainWindow" << std::endl;
@@ -176,12 +247,7 @@ bool MainWindow::glfw_init(bool closeOnQuit, double f) {
         return false;
     }
 
-    if (init()) {
-        assist::core::helper::Scheduler::addScheduler(this,m_name.c_str(),std::bind(&MainWindow::glfw_draw,this),f);
-        return true;
-    }
-
-    return false;
+    return init();
 }
 
 //bool MainWindow::hasFocus() {
