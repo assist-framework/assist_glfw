@@ -39,8 +39,7 @@ public:
 
 private:
     GlfwBackend() {
-        //Create a guicnontext with this backend
-        core::Context::getRootContext()->internalData().get_or_create<visual::CustomGuiContext>(this);
+        MainWindow::setBackend(this);
     }
 
     static void handle_keys();
