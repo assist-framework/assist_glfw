@@ -12,6 +12,7 @@ namespace assist::visual {
 
 struct WindowContent {
     GLFWwindow* glfw;
+    std::string name;
     std::set<BaseCustomGUI*> custom_gui;
 };
 
@@ -135,7 +136,12 @@ double GlfwBackend::getFrequency(MainWindow * mw) {
 }
 
 std::string GlfwBackend::getWindowName(MainWindow * mw) {
-    return mw->getName();
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend())
+        return it->second.name;
+
+    std::cerr << "Cannot find window name" << std::endl;
+    return std::string("????");
 }
 
 void GlfwBackend::setWindowPos(MainWindow * mw, std::pair<int,int> pos) {
@@ -154,6 +160,7 @@ void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
     auto it = s_windows_content.find(mw);
     if (it != s_windows_content.cend()) {
         glfwSetWindowTitle(it->second.glfw,name.c_str());
+        it->second.name = name;
         for (auto itc = it->second.custom_gui.cbegin();itc != it->second.custom_gui.cend(); itc++) {
             (*itc)->p_window.setValue(name);
         }
@@ -264,10 +271,10 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
 //}
 
 
-bool GlfwBackend::createWindow(MainWindow * mw, double f) {
+bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 //    m_name = name;
     //share opengl context
-    GLFWwindow* window = glfwCreateWindow(1280, 720, mw->getName().c_str(), NULL, s_main_window);
+    GLFWwindow* window = glfwCreateWindow(1280, 720, name, NULL, s_main_window);
 
     if (!window) {
         std::cerr << "Cannot create glfw MainWindow" << std::endl;
@@ -302,6 +309,7 @@ bool GlfwBackend::createWindow(MainWindow * mw, double f) {
 
     WindowContent content;
     content.glfw = window;
+    content.name = std::string(name);
     s_windows_content[mw] = content;
 
     glfwSetMouseButtonCallback(window, &s_mouse_button_callback);
@@ -313,7 +321,7 @@ bool GlfwBackend::createWindow(MainWindow * mw, double f) {
 //    glfwSetWindowPosCallback(window, &s_window_pos_callback);
 //    glfwSetWindowSizeCallback(window, &s_window_size_callback);
 
-    assist::core::helper::Scheduler::addScheduler(mw,mw->getName().c_str(),std::bind(&update_window,window),f);
+    assist::core::helper::Scheduler::addScheduler(mw,name,std::bind(&update_window,window),f);
 
     return true;
 }
@@ -475,23 +483,11 @@ void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData
             CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>();
             if (gui_ctx == NULL) return;
 
-#if 0
-            std::set<BaseCustomGUI*> my_gui;
-            for (auto it = m_custom_gui.begin();it!=m_custom_gui.end();it++) {
-                if ((*it)->p_window.getValue() == name)
-                    my_gui.insert(*it);
+            for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
+                if ((*it)->p_window.getValue() == name) {
+                    MainWindow::getBackend()->setWindow(*it,window);
+                }
             }
-
-            if (my_gui.empty()) {
-                std::cerr << "Trying to create an external window without custom gui" << std::endl;
-                return;
-            }
-
-
-            for (auto it=my_gui.begin();it!=my_gui.end();it++) {
-                (*it)->setWindow(window);
-            }
-#endif
         });
     }
 

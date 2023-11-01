@@ -29,7 +29,7 @@ public:
 
     void setWindowName(MainWindow * mw, const std::string & name) override;
 
-    bool createWindow(MainWindow * mw,double f) override;
+    bool createWindow(const char * name, MainWindow * mw,double f) override;
 
     void getMainWindows(std::vector<MainWindow *> & mw) override;
 
