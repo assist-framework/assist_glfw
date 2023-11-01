@@ -10,8 +10,23 @@
 
 namespace assist::visual {
 
-static std::map<GLFWwindow*, MainWindow*> s_callback_windows;
-static GLFWwindow* s_main_window = NULL;
+struct WindowContent {
+    GLFWwindow* glfw;
+    std::set<BaseCustomGUI*> custom_gui;
+};
+
+static std::map<MainWindow*, WindowContent> s_windows_content;
+
+static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
+
+static MainWindow * mw_from_glfw(GLFWwindow * window) {
+    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        if (it->second.glfw == window) return it->first;
+    }
+
+    std::cerr << "Error cannot find main window from glfw" << std::endl;
+    return NULL;
+}
 
 void GlfwBackend::handle_keys() {
     glfwMakeContextCurrent(s_main_window);
@@ -22,24 +37,27 @@ void GlfwBackend::handle_keys() {
     // in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
     // But it is safe to do it asynchronously because it is never accessed again before the asynchronous execution.
 
-    std::vector<GLFWwindow*> toDelete_glfw;
     std::vector<MainWindow*> toDelete_mw;
-    for(auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second->want_to_close()) {
-            toDelete_glfw.push_back(it->first);
-            toDelete_mw.push_back(it->second);
+    for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        if (it->first->want_to_close()) {
+            toDelete_mw.push_back(it->first);
+
+            glfwDestroyWindow(it->second.glfw);
+            for (auto itc=it->second.custom_gui.cbegin();itc!=it->second.custom_gui.cend();itc++) {
+                (*itc)->p_window.setValue("");
+            }
+
+            assist::core::helper::Scheduler::removeScheduler(it->first);
         }
     }
 
-    for (auto it=toDelete_glfw.begin();it!=toDelete_glfw.end();it++) {
-        s_callback_windows.erase(*it);
-        glfwDestroyWindow(*it);
-    }
-
     for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
-        assist::core::helper::Scheduler::removeScheduler(*it);
+        s_windows_content.erase(*it);
         delete (*it); // now we can safely delete the pointer
     }
+
+    if (s_windows_content.empty())
+        closeApplication();
 }
 
 
@@ -87,8 +105,8 @@ WindowBackend * GlfwBackend::getBackend() {
 }
 
 void GlfwBackend::getMainWindows(std::vector<MainWindow *> &mw)  {
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        mw.push_back(it->second);
+    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        mw.push_back(it->first);
     }
 }
 
@@ -96,25 +114,17 @@ void GlfwBackend::getMainWindows(std::vector<MainWindow *> &mw)  {
 
 std::pair<int,int> GlfwBackend::getWindowPos(MainWindow * mw) {
     std::pair<int,int> res;
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second == mw) {
-            glfwGetWindowPos(it->first, &res.first, &res.second);
-            return res;
-        }
-    }
-
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend())
+        glfwGetWindowPos(it->second.glfw, &res.first, &res.second);
     return res;
 }
 
 std::pair<int,int> GlfwBackend::getWindowSize(MainWindow * mw) {
     std::pair<int,int> res;
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second == mw) {
-            glfwGetWindowSize(it->first, &res.first, &res.second);
-            return res;
-        }
-    }
-
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend())
+        glfwGetWindowSize(it->second.glfw, &res.first, &res.second);
     return res;
 }
 
@@ -128,30 +138,24 @@ std::string GlfwBackend::getWindowName(MainWindow * mw) {
     return mw->getName();
 }
 
-
 void GlfwBackend::setWindowPos(MainWindow * mw, std::pair<int,int> pos) {
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second == mw) {
-            glfwSetWindowPos(it->first, pos.first, pos.second);
-            return;
-        }
-    }
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend())
+        glfwSetWindowPos(it->second.glfw, pos.first, pos.second);
 }
 
 void GlfwBackend::setWindowSize(MainWindow * mw, std::pair<int, int> size) {
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second == mw) {
-            glfwSetWindowSize(it->first, size.first, size.second);
-            return;
-        }
-    }
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend())
+        glfwSetWindowSize(it->second.glfw, size.first, size.second);
 }
 
 void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        if (it->second == mw) {
-            glfwSetWindowTitle(it->first,name.c_str());
-            return;
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend()) {
+        glfwSetWindowTitle(it->second.glfw,name.c_str());
+        for (auto itc = it->second.custom_gui.cbegin();itc != it->second.custom_gui.cend(); itc++) {
+            (*itc)->p_window.setValue(name);
         }
     }
 }
@@ -161,13 +165,12 @@ void GlfwBackend::setFrequency(MainWindow * mw, double f) {
     if (data) data->m_desiredEllapsedTime = f;
 }
 
+
+
 void GlfwBackend::update_window(GLFWwindow * window) {
-    auto it = s_callback_windows.find(window);
-    if (it == s_callback_windows.cend()) {
-        std::cerr << "Cannot find glfw window !!!" << std::endl;
-        return;
-    }
-    MainWindow * mw = it->second;
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
     if (mw->want_to_close()) return;
 
     if (glfwWindowShouldClose(window)) {
@@ -188,58 +191,59 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
     glClear(GL_COLOR_BUFFER_BIT);
 
-    mw->draw();
+    if (mw == s_windows_content.cbegin()->first) mw->draw(GlfwBackend::getBackend()->getMenu());
+    else mw->draw(NULL);
 
     glfwSwapBuffers(window);
 
 }
 
 static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_MouseButtonCallback(window,button,action,mods);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_MouseButtonCallback(window,button,action,mods);
 }
 
 static void s_cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_CursorPosCallback(window,xpos,ypos);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_CursorPosCallback(window,xpos,ypos);
 }
 
 static void s_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_ScrollCallback(window,xoffset,yoffset);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_ScrollCallback(window,xoffset,yoffset);
 }
 
 static void s_cursor_enter_callback(GLFWwindow* window, int entered) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_CursorEnterCallback(window,entered);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_CursorEnterCallback(window,entered);
 }
 
 static void s_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_KeyCallback(window,key,scancode,action,mods);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_KeyCallback(window,key,scancode,action,mods);
 }
 
 static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
-    auto it=s_callback_windows.find(window);
-    if (it!=s_callback_windows.cend()) {
-        it->second->setContext();
-        ImGui_ImplGlfw_CharCallback(window,codepoint);
-    }
+    MainWindow * mw = mw_from_glfw(window);
+    if (mw==NULL) return;
+
+    mw->setContext();
+    ImGui_ImplGlfw_CharCallback(window,codepoint);
 }
 
 //static void s_window_size_callback(GLFWwindow* window, int width, int height) {
@@ -296,7 +300,9 @@ bool GlfwBackend::createWindow(MainWindow * mw, double f) {
         return false;
     }
 
-    s_callback_windows[window] = mw;
+    WindowContent content;
+    content.glfw = window;
+    s_windows_content[mw] = content;
 
     glfwSetMouseButtonCallback(window, &s_mouse_button_callback);
     glfwSetCursorPosCallback(window, &s_cursor_position_callback);
@@ -313,16 +319,206 @@ bool GlfwBackend::createWindow(MainWindow * mw, double f) {
 }
 
 void GlfwBackend::closeApplication() {
-    for(auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        glfwDestroyWindow(it->first);
-        it->second->close_window();
-        assist::core::helper::Scheduler::removeScheduler(it->second);
-        delete it->second; // now we can safely delete the pointer
+    for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        glfwDestroyWindow(it->second.glfw);
+        it->first->close_window();
+        assist::core::helper::Scheduler::removeScheduler(it->first);
+        delete it->first; // now we can safely delete the pointer
     }
 
-    s_callback_windows.clear();
+    s_windows_content.clear();
 
     assist::core::helper::Scheduler::stop();
+}
+
+
+const std::set<BaseCustomGUI*> & GlfwBackend::getCustomGui(MainWindow * mw) {
+    auto it = s_windows_content.find(mw);
+    if (it != s_windows_content.cend()) {
+        return it->second.custom_gui;
+    }
+    std::cerr << "Cannot find window in backend" << std::endl;
+    static std::set<BaseCustomGUI*> tmp;
+    return tmp;
+}
+
+MainWindow * GlfwBackend::getWindow(BaseCustomGUI * mw) {
+    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        auto itc = it->second.custom_gui.find(mw);
+        if (itc != it->second.custom_gui.cend()) {
+            return it->first;
+        }
+    }
+
+    return NULL;
+}
+
+void GlfwBackend::del_custom_gui_from_windows(BaseCustomGUI * gui) {
+    gui->p_window.setValue("");
+    for (auto it=s_windows_content.begin();it!=s_windows_content.end();it++) {
+        it->second.custom_gui.erase(gui);
+
+//        //Specific case to close windows when no custom gui remains
+//        if (it->second.custom_gui.empty()) {
+//            if (it->first->isClosable())
+//                it->first->close_window();
+//        }
+    }
+}
+
+void GlfwBackend::setWindow(BaseCustomGUI * gui, MainWindow * mw) {
+    if (mw == NULL) {
+        gui->p_window.setValue("");
+        del_custom_gui_from_windows(gui);
+        return;
+    }
+
+    auto it = s_windows_content.find(mw);
+    if (it == s_windows_content.cend()) {
+        std::cerr << "Error cannot find window" << std::endl;
+        return;
+    }
+    auto itc = it->second.custom_gui.find(gui);
+    if (itc != it->second.custom_gui.cend()) return; // the customgui is already in the correct window
+
+    //remove the custom_gui from other windows
+    for (auto itd=s_windows_content.begin();itd!=s_windows_content.end();itd++) {
+        auto itc = itd->second.custom_gui.find(gui);
+        if (itc == itd->second.custom_gui.cend()) continue;
+        itd->second.custom_gui.erase(gui);
+
+//        //Specific case to close windows when no custom gui remains
+//        if (itd->second.custom_gui.empty()) {
+//            if (itd->first->isClosable()) itd->first->close_window();
+//        }
+    }
+
+    it->second.custom_gui.insert(gui);
+    gui->p_window.setValue(it->first->getName());
+}
+
+void GlfwBackend::setWindow(BaseCustomGUI * gui, const std::string & name) {
+    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        if (it->first->getName() == name) {
+            setWindow(gui,it->first);
+        }
+    }
+}
+
+void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+    auto window_it = s_windows_content.begin();
+    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+        core::helper::TreeElement::SPtr e = *it;
+        if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
+
+        double freq = 25;
+        int x = -1;
+        int y = -1;
+        int w = -1;
+        int h = -1;
+
+        std::string name = std::string("external_window_") + std::to_string((long) this);
+
+        if (e->Attribute("name")) {
+            name = e->Attribute("name");
+        }
+
+        if (e->Attribute("frequency")) {
+            std::istringstream buffer(e->Attribute("frequency"));
+            buffer >> freq;
+        }
+
+        if (e->Attribute("x")) {
+            std::istringstream buffer(e->Attribute("x"));
+            buffer >> x;
+        }
+
+        if (e->Attribute("y")) {
+            std::istringstream buffer(e->Attribute("y"));
+            buffer >> y;
+        }
+
+        if (e->Attribute("w")) {
+            std::istringstream buffer(e->Attribute("w"));
+            buffer >> w;
+        }
+
+        if (e->Attribute("h")) {
+            std::istringstream buffer(e->Attribute("h"));
+            buffer >> h;
+        }
+
+        MainWindow * mw = NULL;
+        if (window_it != s_windows_content.cend()) {
+            mw = window_it->first;
+            window_it++;
+        }
+
+        //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
+        assist::core::helper::Scheduler::executeLater([mw,freq,x,y,w,h,name] {
+            MainWindow * window = mw;
+
+            if (window==NULL) {
+                window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), freq);
+                if (window==NULL) {
+                    std::cerr << "Cannot create external glfw window" << std::endl;
+                    return;
+                }
+            } else {
+                window->setName(name);
+                window->setFrequency(freq);
+            }
+
+            if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
+            if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
+
+            CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>();
+            if (gui_ctx == NULL) return;
+
+#if 0
+            std::set<BaseCustomGUI*> my_gui;
+            for (auto it = m_custom_gui.begin();it!=m_custom_gui.end();it++) {
+                if ((*it)->p_window.getValue() == name)
+                    my_gui.insert(*it);
+            }
+
+            if (my_gui.empty()) {
+                std::cerr << "Trying to create an external window without custom gui" << std::endl;
+                return;
+            }
+
+
+            for (auto it=my_gui.begin();it!=my_gui.end();it++) {
+                (*it)->setWindow(window);
+            }
+#endif
+        });
+    }
+
+    //never delete first window
+    if (window_it == s_windows_content.cbegin())
+        window_it++;
+
+    //destroy ununsed windows
+    for(;window_it!=s_windows_content.cend();window_it++) {
+        window_it->first->close_window();
+    }
+}
+
+void GlfwBackend::saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
+    for (auto it = s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        MainWindow* w = it->first;
+
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
+        component->setAttribute("name", w->getName());
+        component->setAttribute("frequency", w->getFrequency());
+        component->setAttribute("x", w->getPos().first);
+        component->setAttribute("y", w->getPos().second);
+        component->setAttribute("w", w->getSize().first);
+        component->setAttribute("h", w->getSize().second);
+
+        currXmlElem->insertEndChild(component);
+    }
 }
 
 }

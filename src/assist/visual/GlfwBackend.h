@@ -31,20 +31,38 @@ public:
 
     bool createWindow(MainWindow * mw,double f) override;
 
-    void closeApplication() override;
-
     void getMainWindows(std::vector<MainWindow *> & mw) override;
+
+    MainWindow * getWindow(BaseCustomGUI * mw) override;
+
+    void del_custom_gui_from_windows(BaseCustomGUI * gui) override;
+
+    void setWindow(BaseCustomGUI * gui, MainWindow * mw) override;
+
+    void setWindow(BaseCustomGUI * gui, const std::string & name) override;
+
+    const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * ) override;
+
+    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override;
+
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override;
 
     static WindowBackend * getBackend();
 
+    static void closeApplication();
+
 private:
     GlfwBackend() {
-        MainWindow::setBackend(this);
+        if (visual::MainWindow::getBackend()==NULL) {
+            MainWindow::setBackend(this);
+        }
     }
 
     static void handle_keys();
 
     static void update_window(GLFWwindow * window);
+
+
 };
 
 }
