@@ -17,7 +17,7 @@ struct WindowContent {
 };
 
 static std::map<MainWindow*, WindowContent> s_windows_content;
-
+static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
 
 static MainWindow * mw_from_glfw(GLFWwindow * window) {
@@ -27,6 +27,10 @@ static MainWindow * mw_from_glfw(GLFWwindow * window) {
 
     std::cerr << "Error cannot find main window from glfw" << std::endl;
     return NULL;
+}
+
+void GlfwBackend::setClosePolicy(CLOSE_POLICY p) {
+    s_close_policy = p;
 }
 
 void GlfwBackend::handle_keys() {
@@ -43,22 +47,27 @@ void GlfwBackend::handle_keys() {
         if (it->first->want_to_close()) {
             toDelete_mw.push_back(it->first);
 
-            glfwDestroyWindow(it->second.glfw);
-            for (auto itc=it->second.custom_gui.cbegin();itc!=it->second.custom_gui.cend();itc++) {
-                (*itc)->p_window.setValue("");
-            }
-
             assist::core::helper::Scheduler::removeScheduler(it->first);
         }
     }
 
-    for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
-        s_windows_content.erase(*it);
-        delete (*it); // now we can safely delete the pointer
-    }
-
-    if (s_windows_content.empty())
+    if (toDelete_mw.size() && s_close_policy == CLOSE_APP_ON_FIRST_WINDOW_CLOSED) {
         closeApplication();
+    } else {
+        for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
+            glfwDestroyWindow(s_windows_content[*it].glfw);
+            for (auto itc=s_windows_content[*it].custom_gui.cbegin();itc!=s_windows_content[*it].custom_gui.cend();itc++) {
+                (*itc)->p_window.setValue("");
+            }
+
+            s_windows_content.erase(*it);
+            delete (*it); // now we can safely delete the pointer
+        }
+
+
+        if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED)
+            closeApplication();
+    }
 }
 
 

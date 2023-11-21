@@ -10,6 +10,12 @@ class GLFWwindow;
 
 namespace assist::visual {
 
+enum CLOSE_POLICY {
+    CLOSE_APP_NEVER,
+    CLOSE_APP_ON_LAST_WINDOW_CLOSED,
+    CLOSE_APP_ON_FIRST_WINDOW_CLOSED
+};
+
 class GlfwBackend : public WindowBackend {
 public:
 
@@ -51,6 +57,8 @@ public:
 
     static void closeApplication();
 
+    static void setClosePolicy(CLOSE_POLICY p);
+
 private:
     GlfwBackend() {
         if (visual::MainWindow::getBackend()==NULL) {
@@ -61,7 +69,6 @@ private:
     static void handle_keys();
 
     static void update_window(GLFWwindow * window);
-
 
 };
 
