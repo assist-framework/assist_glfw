@@ -101,12 +101,22 @@ WindowBackend * GlfwBackend::getBackend() {
 
         glfwWindowHint(GLFW_VISIBLE, true);
 
-        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
-
         if (! s_main_window) {
             std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
             return NULL;
         }
+
+        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
+
+    //    glfwSetWindowFocusCallback(m_window, window_focus_callback);
+    //    s_focusedWindow=m_window;
+
+        glfwMakeContextCurrent(s_main_window);
+        if (glewInit()) {
+            std::cerr << "cannot init_glew" << std::endl;
+            return NULL;
+        }
+
 
         glfwSwapInterval(0); // Disable vsync
     }
@@ -295,10 +305,10 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 //    glfwSetWindowFocusCallback(m_window, window_focus_callback);
 //    s_focusedWindow=m_window;
 
-    if (glewInit()) {
-        std::cerr << "cannot init_glew" << std::endl;
-        return false;
-    }
+//    if (glewInit()) {
+//        std::cerr << "cannot init_glew" << std::endl;
+//        return false;
+//    }
 
 
     mw->setContext();
