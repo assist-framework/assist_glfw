@@ -4,7 +4,6 @@
 #include <assist/core/Context.h>
 #include <assist/visual/WindowBackend.h>
 #include <assist/visual/MainWindow.h>
-#include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
 
 class GLFWwindow;
 

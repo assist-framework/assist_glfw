@@ -21,7 +21,7 @@ static GlfwBackend * s_backend = NULL;
 static std::map<MainWindow*, WindowContent> s_windows_content;
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
-static MainWindow* s_menu_window = NULL;
+//static MainWindow* s_menu_window = NULL;
 
 static MainWindow * mw_from_glfw(GLFWwindow * window) {
     for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
@@ -62,8 +62,6 @@ void GlfwBackend::handle_keys() {
                 (*itc)->p_window.setValue("");
             }
 
-            if (s_menu_window == *it) s_menu_window = NULL;
-
             s_windows_content.erase(*it);
             delete (*it); // now we can safely delete the pointer
 
@@ -74,9 +72,6 @@ void GlfwBackend::handle_keys() {
         if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED)
             closeApplication();
     }
-
-    if (s_menu_window == NULL)
-        s_menu_window = s_windows_content.cbegin()->first;
 }
 
 
@@ -224,17 +219,18 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
     glClear(GL_COLOR_BUFFER_BIT);
 
+    bool draw_menu = true;
 
-    //Make shure we have a context
-    //This line will create it if it does not exists and load/reload all the windows
-    auto res = core::Context::getRootContext()->internalData().get_or_create<CustomGuiContext>().lock();
-    MainWindow * mw_context = s_backend->getWindow(res.get());
-    if (mw_context) s_menu_window = mw_context;
+    auto it = s_windows_content.find(MainMenuBar::getMenuBar()->getMainWindow());
+
+    if (it == s_windows_content.cend()) {
+        draw_menu = mw == s_windows_content.cbegin()->first;
+    } else {
+        draw_menu = mw == it->first;
+    }
 
     mw->draw_begin();
-        if (mw == s_menu_window)
-            MainMenuBar::getMenuBar()->draw_menu(mw);
-
+        if (draw_menu) MainMenuBar::getMenuBar()->draw_menu(mw);
         mw->draw_content();
     mw->draw_end();
 
@@ -516,15 +512,6 @@ void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData
 
             if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
             if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
-
-            CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<CustomGuiContext>().lock();
-            if (gui_ctx == NULL) return;
-
-            for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
-                if ((*it)->p_window.getValue() == name) {
-                    MainWindow::getBackend()->setWindow(*it,window);
-                }
-            }
         });
     }
 
