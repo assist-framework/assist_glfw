@@ -1,6 +1,7 @@
 #include <GL/glew.h>
 
 #include <assist/visual/GlfwBackend.h>
+#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <GLFW/glfw3.h>
@@ -231,12 +232,11 @@ void GlfwBackend::update_window(GLFWwindow * window) {
     if (mw_context) s_menu_window = mw_context;
 
     mw->draw_begin();
-        if (mw == s_menu_window && s_backend->getMenu()!=NULL)
-            s_backend->getMenu()->draw_menu(mw);
+        if (mw == s_menu_window)
+            MainMenuBar::getMenuBar()->draw_menu(mw);
 
         mw->draw_content();
     mw->draw_end();
-
 
     glfwSwapBuffers(window);
 
