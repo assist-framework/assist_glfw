@@ -568,12 +568,7 @@ void GlfwBackend::loadBackendFromXml(core::helper::TreeElement::SPtr loadedInter
 void GlfwBackend::saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem) {
     for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
         BaseCustomGUI * object = (*it);
-//        if (object == this) continue; // the object params are stored in the parameters
-
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(object->getClassName());
-
-        object->saveToXml(component);
-        currXmlElem->insertEndChild(component);
+        object->saveToXml(currXmlElem);
     }
 
     for (auto it = s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
