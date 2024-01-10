@@ -48,9 +48,11 @@ public:
 
     const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * ) override;
 
-    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override;
+    void loadFromXml(core::helper::TreeElement::SPtr currXmlElem) override;
 
     void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override;
+
+    MainWindow * getWindow(const std::string & name) override;
 
     static WindowBackend * getBackend();
 
@@ -59,6 +61,11 @@ public:
     static void setClosePolicy(CLOSE_POLICY p);
 
 private:
+
+    void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
+
+    void saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem);
+
     GlfwBackend() {
         if (visual::MainWindow::getBackend()==NULL) {
             MainWindow::setBackend(this);
