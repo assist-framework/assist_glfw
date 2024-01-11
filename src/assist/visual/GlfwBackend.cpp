@@ -22,6 +22,7 @@ static GlfwBackend * s_backend = NULL;
 static std::map<MainWindow*, WindowContent> s_windows_content;
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
+static bool s_load_windows = true;
 //static MainWindow* s_menu_window = NULL;
 
 static MainWindow * mw_from_glfw(GLFWwindow * window) {
@@ -35,6 +36,10 @@ static MainWindow * mw_from_glfw(GLFWwindow * window) {
 
 void GlfwBackend::setClosePolicy(CLOSE_POLICY p) {
     s_close_policy = p;
+}
+
+void GlfwBackend::setLoadWindows(bool b) {
+    s_load_windows = b;
 }
 
 void GlfwBackend::handle_keys() {
@@ -64,9 +69,9 @@ void GlfwBackend::handle_keys() {
     } else {
         for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
             GLFWwindow* glfw = s_windows_content[*it].glfw;
-            for (auto itc=s_windows_content[*it].custom_gui.cbegin();itc!=s_windows_content[*it].custom_gui.cend();itc++) {
-                (*itc)->p_window.setValue("");
-            }
+//            for (auto itc=s_windows_content[*it].custom_gui.cbegin();itc!=s_windows_content[*it].custom_gui.cend();itc++) {
+//                (*itc)->p_window.setValue("");
+//            }
 
             s_windows_content.erase(*it);
             delete (*it); // now we can safely delete the pointer
@@ -415,7 +420,6 @@ void GlfwBackend::del_custom_gui_from_windows(BaseCustomGUI * gui) {
 
 void GlfwBackend::setWindow(BaseCustomGUI * gui, MainWindow * mw) {
     if (mw == NULL) {
-        gui->p_window.setValue("");
         del_custom_gui_from_windows(gui);
         return;
     }
@@ -463,6 +467,8 @@ MainWindow * GlfwBackend::getWindow(const std::string & name) {
 }
 
 void GlfwBackend::loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+    m_loaded_view_data = loadedInternalData;
+
     clearCustomGui();
 
     //CREATE CUSTOM GUI
@@ -480,6 +486,11 @@ void GlfwBackend::loadBackendFromXml(core::helper::TreeElement::SPtr loadedInter
         }
     }
 
+    if (s_load_windows) openWindows();
+}
+
+void GlfwBackend::openWindows() {
+    core::helper::TreeElement::SPtr loadedInternalData = m_loaded_view_data;
 
     auto window_it = s_windows_content.begin();
     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
@@ -550,18 +561,22 @@ void GlfwBackend::loadBackendFromXml(core::helper::TreeElement::SPtr loadedInter
             for (auto it=m_custom_gui.begin();it!=m_custom_gui.end();it++) {
                 const std::string & wname = (*it)->p_window.getValue();
 
-                if (wname == name) setWindow(*it,window);
+                if (wname == name) {
+                    setWindow(*it,window);
+                }
             }
         });
     }
 
-    //never delete first window
-    if (window_it == s_windows_content.cbegin())
-        window_it++;
+    if (! s_windows_content.empty()) {
+        //never delete first window
+        if (window_it == s_windows_content.cbegin())
+            window_it++;
 
-    //destroy ununsed windows
-    for(;window_it!=s_windows_content.cend();window_it++) {
-        window_it->first->close_window();
+        //destroy ununsed windows
+        for(;window_it!=s_windows_content.cend();window_it++) {
+            window_it->first->close_window();
+        }
     }
 }
 

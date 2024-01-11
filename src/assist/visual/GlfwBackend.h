@@ -60,13 +60,20 @@ public:
 
     static void setClosePolicy(CLOSE_POLICY p);
 
+    static void setLoadWindows(bool b);
+
+    void openWindows() override;
+
+
 private:
+    core::helper::TreeElement::SPtr m_loaded_view_data;
 
     void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
 
     void saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem);
 
-    GlfwBackend() {
+    GlfwBackend()
+    : m_loaded_view_data(NULL) {
         if (visual::MainWindow::getBackend()==NULL) {
             MainWindow::setBackend(this);
         }
