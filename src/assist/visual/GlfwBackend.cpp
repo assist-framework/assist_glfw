@@ -1,7 +1,7 @@
 #include <GL/glew.h>
 
 #include <assist/visual/GlfwBackend.h>
-#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <GLFW/glfw3.h>
