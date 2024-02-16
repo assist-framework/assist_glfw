@@ -190,7 +190,8 @@ void GlfwBackend::setWindowSize(MainWindow * mw, std::pair<int, int> size) {
 void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
     auto it = s_windows_content.find(mw);
     if (it != s_windows_content.cend()) {
-        glfwSetWindowTitle(it->second.glfw,name.c_str());
+        std::string full_name = name + " : " + core::helper::FileRepository::getScenePath();
+        glfwSetWindowTitle(it->second.glfw,full_name.c_str());
         it->second.name = name;
         for (auto itc = it->second.custom_gui.cbegin();itc != it->second.custom_gui.cend(); itc++) {
             (*itc)->p_window.setValue(name);
