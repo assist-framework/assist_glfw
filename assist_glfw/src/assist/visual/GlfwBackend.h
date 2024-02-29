@@ -40,7 +40,7 @@ public:
 
     MainWindow * getWindow(BaseCustomGUI * mw) override;
 
-    void del_custom_gui_from_windows(BaseCustomGUI * gui) override;
+    void remove_from_all_windows(BaseCustomGUI * gui) override;
 
     void setWindow(BaseCustomGUI * gui, MainWindow * mw) override;
 
@@ -62,22 +62,18 @@ public:
 
     static void setLoadWindows(bool b);
 
-    void openWindows() override;
+    std::string getClassName() { return "GlfwBackend"; }
 
+    unsigned getNbMainWindows() override;
 
 private:
-    core::helper::TreeElement::SPtr m_loaded_view_data;
-
     void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
 
-    void saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem);
-
-    GlfwBackend()
-    : m_loaded_view_data(NULL) {
-        if (visual::MainWindow::getBackend()==NULL) {
-            MainWindow::setBackend(this);
-        }
-    }
+//    GlfwBackend() {
+//        if (visual::MainWindow::getBackend()==NULL) {
+//            MainWindow::setBackend(this);
+//        }
+//    }
 
     static void handle_keys();
 

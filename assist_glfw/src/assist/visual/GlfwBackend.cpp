@@ -42,6 +42,10 @@ void GlfwBackend::setLoadWindows(bool b) {
     s_load_windows = b;
 }
 
+unsigned GlfwBackend::getNbMainWindows() {
+    return s_windows_content.size();
+}
+
 static bool initGlfw() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -100,32 +104,29 @@ void GlfwBackend::handle_keys() {
             assist::core::helper::Scheduler::removeScheduler(it->first);
         }
 
-        if (s_windows_content.size() > 1 && it->second.custom_gui.empty()) {
-            toDelete_mw.push_back(it->first);
-            assist::core::helper::Scheduler::removeScheduler(it->first);
-        }
+//        if (s_windows_content.size() > 1 && it->second.custom_gui.empty()) {
+//            toDelete_mw.push_back(it->first);
+//            assist::core::helper::Scheduler::removeScheduler(it->first);
+//        }
     }
 
     if (toDelete_mw.size() && s_close_policy == CLOSE_APP_ON_FIRST_WINDOW_CLOSED) {
         closeApplication();
-    } else {
-        for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
-            GLFWwindow* glfw = s_windows_content[*it].glfw;
-//            for (auto itc=s_windows_content[*it].custom_gui.cbegin();itc!=s_windows_content[*it].custom_gui.cend();itc++) {
-//                (*itc)->p_window.setValue("");
-//            }
+    }
 
-            s_windows_content.erase(*it);
-            delete (*it); // now we can safely delete the pointer
+    for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
+        GLFWwindow* glfw = s_windows_content[*it].glfw;
 
-            glfwDestroyWindow(glfw);
-        }
+        s_windows_content.erase(*it);
+        delete (*it); // now we can safely delete the pointer
 
-        if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED)
-            closeApplication();
+        glfwDestroyWindow(glfw);
+    }
+
+    if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED) {
+        assist::core::helper::Scheduler::stop();
     }
 }
-
 
 WindowBackend * GlfwBackend::getBackend() {
     if (s_backend == NULL) {
@@ -142,8 +143,6 @@ void GlfwBackend::getMainWindows(std::vector<MainWindow *> &mw)  {
         mw.push_back(it->first);
     }
 }
-
-
 
 std::pair<int,int> GlfwBackend::getWindowPos(MainWindow * mw) {
     std::pair<int,int> res;
@@ -194,9 +193,6 @@ void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
         std::string full_name = name + " : " + core::helper::FileRepository::getScenePath();
         glfwSetWindowTitle(it->second.glfw,full_name.c_str());
         it->second.name = name;
-        for (auto itc = it->second.custom_gui.cbegin();itc != it->second.custom_gui.cend(); itc++) {
-            (*itc)->p_window.setValue(name);
-        }
     }
 }
 
@@ -232,18 +228,8 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
     glClear(GL_COLOR_BUFFER_BIT);
 
-    bool draw_menu = true;
-
-    auto it = s_windows_content.find(MainMenuBar::getMenuBar()->getMainWindow());
-
-    if (it == s_windows_content.cend()) {
-        draw_menu = mw == s_windows_content.cbegin()->first;
-    } else {
-        draw_menu = mw == it->first;
-    }
-
     mw->draw_begin();
-        if (draw_menu) MainMenuBar::getMenuBar()->draw_menu(mw);
+        MainMenuBar::getMenuBar()->draw_menu(mw);
         mw->draw_content();
     mw->draw_end();
 
@@ -373,15 +359,15 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 
 void GlfwBackend::closeApplication() {
     for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
-        glfwDestroyWindow(it->second.glfw);
+//        glfwDestroyWindow(it->second.glfw);
         it->first->close_window();
-        assist::core::helper::Scheduler::removeScheduler(it->first);
-        delete it->first; // now we can safely delete the pointer
+//        assist::core::helper::Scheduler::removeScheduler(it->first);
+//        delete it->first; // now we can safely delete the pointer
     }
 
-    s_windows_content.clear();
+//    s_windows_content.clear();
 
-    assist::core::helper::Scheduler::stop();
+//    assist::core::helper::Scheduler::stop();
 }
 
 
@@ -406,23 +392,26 @@ MainWindow * GlfwBackend::getWindow(BaseCustomGUI * mw) {
     return NULL;
 }
 
-void GlfwBackend::del_custom_gui_from_windows(BaseCustomGUI * gui) {
-    gui->p_window.setValue("");
-    for (auto it=s_windows_content.begin();it!=s_windows_content.end();it++) {
-        it->second.custom_gui.erase(gui);
+void GlfwBackend::remove_from_all_windows(BaseCustomGUI * gui) {
+    int reminaing_windows = s_windows_content.size();
 
-        //Specific case to close windows when no custom gui remains
-//        if (it->second.custom_gui.empty()) {
-////            if (it->first->isClosable())
-//            std::cout << "CLOW WIN" << std
-//            it->first->close_window();
-//        }
+    for (auto it=s_windows_content.begin();it!=s_windows_content.end();it++) {
+        auto & c = it->second;
+
+        auto itc = c.custom_gui.find(gui);
+        if (itc == c.custom_gui.cend()) continue;
+
+        c.custom_gui.erase(gui);
+        if (reminaing_windows>1 && c.custom_gui.empty()) {
+            it->first->close_window();
+            reminaing_windows--;
+        }
     }
 }
 
 void GlfwBackend::setWindow(BaseCustomGUI * gui, MainWindow * mw) {
     if (mw == NULL) {
-        del_custom_gui_from_windows(gui);
+        remove_from_all_windows(gui);
         return;
     }
 
@@ -434,20 +423,15 @@ void GlfwBackend::setWindow(BaseCustomGUI * gui, MainWindow * mw) {
     auto itc = it->second.custom_gui.find(gui);
     if (itc != it->second.custom_gui.cend()) return; // the customgui is already in the correct window
 
-    //remove the custom_gui from other windows
-    for (auto itd=s_windows_content.begin();itd!=s_windows_content.end();itd++) {
-        auto itc = itd->second.custom_gui.find(gui);
-        if (itc == itd->second.custom_gui.cend()) continue;
-        itd->second.custom_gui.erase(gui);
+//    //remove the custom_gui from other windows
+//    for (auto itd=s_windows_content.begin();itd!=s_windows_content.end();itd++) {
+//        auto itc = itd->second.custom_gui.find(gui);
+//        if (itc == itd->second.custom_gui.cend()) continue;
+//        itd->second.custom_gui.erase(gui);
+//    }
 
-//        //Specific case to close windows when no custom gui remains
-//        if (itd->second.custom_gui.empty()) {
-//            if (itd->first->isClosable()) itd->first->close_window();
-//        }
-    }
-
+    remove_from_all_windows(gui);
     it->second.custom_gui.insert(gui);
-    gui->notifySetWindow(it->first);
 }
 
 void GlfwBackend::setWindow(BaseCustomGUI * gui, const std::string & name) {
@@ -468,31 +452,8 @@ MainWindow * GlfwBackend::getWindow(const std::string & name) {
     return NULL;
 }
 
-void GlfwBackend::loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
-    m_loaded_view_data = loadedInternalData;
-
-    clearCustomGui();
-
-    //CREATE CUSTOM GUI
-    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-        core::helper::TreeElement::SPtr e = *it;
-        if (e->Value() == std::string("ExternalWindow")) continue; // e have already processed that
-
-        BaseCustomGUI * CGUI = CustomGUIFactory::getFactory()->createCustomGUI(e->Value());
-        if (CGUI) {
-            CGUI->loadFromXml(e);
-
-            MainWindow::getBackend()->add_custom_gui(CGUI);
-        } else {
-            std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
-        }
-    }
-
-    if (s_load_windows) openWindows();
-}
-
-void GlfwBackend::openWindows() {
-    core::helper::TreeElement::SPtr loadedInternalData = m_loaded_view_data;
+void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+    if (! s_load_windows) return;
 
     auto window_it = s_windows_content.begin();
     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
@@ -506,35 +467,15 @@ void GlfwBackend::openWindows() {
         int h = -1;
 
         std::string name = std::string("external_window_") + std::to_string((long) this);
+        std::vector<long> ids;
 
-        if (e->Attribute("name")) {
-            name = e->Attribute("name");
-        }
-
-        if (e->Attribute("frequency")) {
-            std::istringstream buffer(e->Attribute("frequency"));
-            buffer >> freq;
-        }
-
-        if (e->Attribute("x")) {
-            std::istringstream buffer(e->Attribute("x"));
-            buffer >> x;
-        }
-
-        if (e->Attribute("y")) {
-            std::istringstream buffer(e->Attribute("y"));
-            buffer >> y;
-        }
-
-        if (e->Attribute("w")) {
-            std::istringstream buffer(e->Attribute("w"));
-            buffer >> w;
-        }
-
-        if (e->Attribute("h")) {
-            std::istringstream buffer(e->Attribute("h"));
-            buffer >> h;
-        }
+        e->getAttribute("name",name);
+        e->getAttribute("frequency",freq);
+        e->getAttribute("x",x);
+        e->getAttribute("y",y);
+        e->getAttribute("w",w);
+        e->getAttribute("h",h);
+        e->getAttribute("id",ids);
 
         MainWindow * mw = NULL;
         if (window_it != s_windows_content.cend()) {
@@ -543,7 +484,7 @@ void GlfwBackend::openWindows() {
         }
 
         //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-        assist::core::helper::Scheduler::executeLater([this,mw,freq,x,y,w,h,name] {
+        assist::core::helper::Scheduler::executeLater([this,mw,freq,x,y,w,h,name,ids] {
             MainWindow * window = mw;
 
             if (window==NULL) {
@@ -560,12 +501,9 @@ void GlfwBackend::openWindows() {
             if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
             if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
 
-            for (auto it=m_custom_gui.begin();it!=m_custom_gui.end();it++) {
-                const std::string & wname = (*it)->p_window.getValue();
-
-                if (wname == name) {
-                    setWindow(*it,window);
-                }
+            for (unsigned i=0;i<ids.size();i++) {
+                BaseCustomGUI * c_gui = BaseCustomGUI::getCustomGuiFromId(ids[i]);
+                if (c_gui) setWindow(c_gui,window);
             }
         });
     }
@@ -582,11 +520,8 @@ void GlfwBackend::openWindows() {
     }
 }
 
-void GlfwBackend::saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem) {
-    for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
-        BaseCustomGUI * object = (*it);
-        object->saveToXml(currXmlElem);
-    }
+void GlfwBackend::saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
+    core::helper::TreeElement::SPtr glfw = core::helper::TreeElement::create("GlfwBackend");
 
     for (auto it = s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
         MainWindow* w = it->first;
@@ -599,25 +534,15 @@ void GlfwBackend::saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem) 
         component->setAttribute("w", w->getSize().first);
         component->setAttribute("h", w->getSize().second);
 
-        currXmlElem->insertEndChild(component);
+        auto & c_gui = it->second.custom_gui;
+
+        std::vector<long> ids;
+        for (auto itcgui=c_gui.cbegin();itcgui!=c_gui.cend();itcgui++)
+            ids.push_back((*itcgui)->getId());
+        component->setAttribute("id", ids);
+
+        glfw->insertEndChild(component);
     }
-}
-
-void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
-    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-        core::helper::TreeElement::SPtr e = *it;
-
-        if (e->Value() == std::string("GlfwBackend")) {
-            loadBackendFromXml(e);
-        }
-
-    }
-}
-
-void GlfwBackend::saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-    core::helper::TreeElement::SPtr glfw = core::helper::TreeElement::create("GlfwBackend");
-
-    saveBackendToXml(glfw);
 
     currXmlElem->insertEndChild(glfw);
 }

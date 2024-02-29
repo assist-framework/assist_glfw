@@ -7,28 +7,64 @@
 #include <assist/visual/GlfwBackend.h>
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/core/helper/Scheduler.h>
+#include <thread>
 
 namespace assist::pylib {
 
-static PyObject * open_glfw_gui(PyObject */*self*/, PyObject */*args*/) {
-    if (assist::visual::GlfwBackend::getBackend() == NULL) {
-        return AssistPython::returnError("Backend not created");
-    }
+static bool s_running = false;
+static bool s_pause = false;
+static std::thread * s_async_thread = NULL;
 
+static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/) {
+//    std::cout << "Starting scheduler in python..."  << std::endl;
+    if (s_async_thread!=NULL)
+        return AssistPython::returnError("The thread scheduler is already started");
 
-//    assist::visual::MainWindow::setBackend(assist::visual::GlfwBackend::getBackend());
-    assist::core::helper::Scheduler::executeLater([]{
-        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Assist blueprint", 25);
-        if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
+    s_running = true;
+    s_async_thread = new std::thread([=]() {
+        assist::visual::MainWindow::setBackend(assist::visual::GlfwBackend::getBackend());
+//        assist::core::helper::Scheduler::start();
+        while (s_running) {
+            if (!s_pause) assist::core::helper::Scheduler::step();
+        }
     });
+
+//    while (s_running == false) ;
 
     return AssistPython::returnNone();
 }
 
+//static PyObject * open_glfw_window(PyObject */*self*/, PyObject */*args*/) {
+//    if (assist::visual::MainWindow::getBackend() == NULL) return AssistPython::returnError("Error you must first initialize glfw");
+
+//    assist::core::helper::Scheduler::executeLater([]{
+//        if (assist::visual::GlfwBackend::getBackend()->getNbMainWindows() == 0) {
+//            auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Assist blueprint", 25);
+//            if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
+//        }
+//    });
+
+//    return AssistPython::returnNone();
+//}
+
+PyObject * assist_stop(PyObject */*self*/, PyObject */*args*/)  {
+    if (s_async_thread==NULL)
+        return AssistPython::returnError("The thread scheduler is not started");
+
+    s_running = false;
+    s_async_thread->join();
+    delete s_async_thread;
+    s_async_thread = NULL;
+
+    return AssistPython::returnNone();
+}
 
 static PyModuleDef * getModule() {
     static PyMethodDef module_commands[] = {
-        {"open_gui",  open_glfw_gui, METH_NOARGS, "Open a gui"},
+//        {"pause",  pause, METH_NOARGS, "Pause scheduler"},
+//        {"resume",  resume, METH_NOARGS, "Pause scheduler"},
+        {"open_gui",  open_gui, METH_NOARGS, "Open a gui"},
+        {"stop",  assist_stop, METH_NOARGS, "Stop thread scheduler."},
         {NULL, NULL, 0, NULL}        /* Sentinel */
     };
 
