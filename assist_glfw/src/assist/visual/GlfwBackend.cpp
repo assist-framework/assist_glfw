@@ -44,6 +44,7 @@ void GlfwBackend::setLoadWindows(bool b) {
 
 void GlfwBackend::handle_keys() {
     glfwMakeContextCurrent(s_main_window);
+
     glfwPollEvents();
 
     //Executing it asynchronously to avoid segfault :
@@ -118,19 +119,15 @@ WindowBackend * GlfwBackend::getBackend() {
             return NULL;
         }
 
-        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
-
-    //    glfwSetWindowFocusCallback(m_window, window_focus_callback);
-    //    s_focusedWindow=m_window;
-
         glfwMakeContextCurrent(s_main_window);
         if (glewInit()) {
             std::cerr << "cannot init_glew" << std::endl;
             return NULL;
         }
 
-
         glfwSwapInterval(0); // Disable vsync
+
+        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
     }
 
     return s_backend;
@@ -218,6 +215,7 @@ void GlfwBackend::update_window(GLFWwindow * window) {
         return;
     }
 
+
     glfwMakeContextCurrent(window);
 //    glfwPollEvents();
 
@@ -246,7 +244,6 @@ void GlfwBackend::update_window(GLFWwindow * window) {
     mw->draw_end();
 
     glfwSwapBuffers(window);
-
 }
 
 static void s_mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
