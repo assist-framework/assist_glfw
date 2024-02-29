@@ -42,6 +42,47 @@ void GlfwBackend::setLoadWindows(bool b) {
     s_load_windows = b;
 }
 
+static bool initGlfw() {
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+#if __APPLE__
+glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+#ifdef GLFW_COCOA_RETINA_FRAMEBUFFER
+glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GL_TRUE);
+#endif
+#ifdef GLFW_COCOA_GRAPHICS_SWITCHING
+glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
+#endif
+#endif
+    if (!glfwInit()) {
+        std::cerr << "Cannot glfwInit" << std::endl;
+        return false;
+    }
+
+    glfwWindowHint(GLFW_VISIBLE, false);
+
+    s_main_window = glfwCreateWindow(800, 600, "main context", NULL, NULL);
+
+    glfwWindowHint(GLFW_VISIBLE, true);
+
+    if (! s_main_window) {
+        std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
+        return false;
+    }
+
+    glfwMakeContextCurrent(s_main_window);
+    if (glewInit()) {
+        std::cerr << "cannot init_glew" << std::endl;
+        return false;
+    }
+
+    glfwSwapInterval(0); // Disable vsync
+
+    return true;
+}
+
 void GlfwBackend::handle_keys() {
     glfwMakeContextCurrent(s_main_window);
 
@@ -88,45 +129,8 @@ void GlfwBackend::handle_keys() {
 
 WindowBackend * GlfwBackend::getBackend() {
     if (s_backend == NULL) {
+        if (! initGlfw()) return NULL;
         s_backend = new GlfwBackend();
-
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-#if __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#ifdef GLFW_COCOA_RETINA_FRAMEBUFFER
-    glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GL_TRUE);
-#endif
-#ifdef GLFW_COCOA_GRAPHICS_SWITCHING
-    glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
-#endif
-#endif
-        if (!glfwInit()) {
-            std::cerr << "Cannot glfwInit" << std::endl;
-            return NULL;
-        }
-
-        glfwWindowHint(GLFW_VISIBLE, false);
-
-        s_main_window = glfwCreateWindow(800, 600, "main context", NULL, NULL);
-
-        glfwWindowHint(GLFW_VISIBLE, true);
-
-        if (! s_main_window) {
-            std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
-            return NULL;
-        }
-
-        glfwMakeContextCurrent(s_main_window);
-        if (glewInit()) {
-            std::cerr << "cannot init_glew" << std::endl;
-            return NULL;
-        }
-
-        glfwSwapInterval(0); // Disable vsync
-
         assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
     }
 

@@ -11,8 +11,13 @@
 namespace assist::pylib {
 
 static PyObject * open_glfw_gui(PyObject */*self*/, PyObject */*args*/) {
+    if (assist::visual::GlfwBackend::getBackend() == NULL) {
+        return AssistPython::returnError("Backend not created");
+    }
+
+
+//    assist::visual::MainWindow::setBackend(assist::visual::GlfwBackend::getBackend());
     assist::core::helper::Scheduler::executeLater([]{
-        assist::visual::MainWindow::setBackend(assist::visual::GlfwBackend::getBackend());
         auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Assist blueprint", 25);
         if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
     });
