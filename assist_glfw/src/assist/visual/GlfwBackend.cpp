@@ -228,10 +228,12 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
     glClear(GL_COLOR_BUFFER_BIT);
 
-    mw->draw_begin();
-        MainMenuBar::getMenuBar()->draw_menu(mw);
-        mw->draw_content();
-    mw->draw_end();
+    mw->draw_window();
+
+//    mw->draw_begin();
+//        MainMenuBar::getMenuBar()->draw_menu(mw);
+//        mw->draw_content();
+//    mw->draw_end();
 
     glfwSwapBuffers(window);
 }
