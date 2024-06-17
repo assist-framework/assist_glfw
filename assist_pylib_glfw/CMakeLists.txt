@@ -18,9 +18,9 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_glfw REQUIRED)
 find_package(assist_pylib REQUIRED)
-
+find_package(imgui REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core assist_pylib assist_glfw)
+target_link_libraries(${PROJECT_NAME} assist_core assist_pylib assist_glfw imgui)
 
 create_package()
