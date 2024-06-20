@@ -455,10 +455,13 @@ MainWindow * GlfwBackend::getWindow(const std::string & name) {
 }
 
 void GlfwBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
-    if (! s_load_windows) return;
+    m_loaded_xml = loadedInternalData;
+    if (s_load_windows) loadWindowsFomXML();
+}
 
+void GlfwBackend::loadWindowsFomXML() {
     auto window_it = s_windows_content.begin();
-    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+    for (auto it=m_loaded_xml->childs().cbegin();it!=m_loaded_xml->childs().cend();it++) {
         core::helper::TreeElement::SPtr e = *it;
         if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
 

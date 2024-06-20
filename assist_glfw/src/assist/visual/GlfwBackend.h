@@ -66,8 +66,10 @@ public:
 
     unsigned getNbMainWindows() override;
 
+    void loadWindowsFomXML() override;
+
 private:
-    void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
+//    void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
 
 //    GlfwBackend() {
 //        if (visual::MainWindow::getBackend()==NULL) {
@@ -79,6 +81,7 @@ private:
 
     static void update_window(GLFWwindow * window);
 
+    core::helper::TreeElement::SPtr m_loaded_xml;
 };
 
 }
