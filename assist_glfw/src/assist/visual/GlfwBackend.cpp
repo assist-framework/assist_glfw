@@ -126,6 +126,12 @@ void GlfwBackend::handle_keys() {
     if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED) {
         assist::core::helper::Scheduler::stop();
     }
+
+    for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        std::string full_name = it->second.name + " : " + core::helper::FileRepository::getScenePath();
+        glfwSetWindowTitle(it->second.glfw,full_name.c_str());
+//        glfwSetWindowTitle(it->second.glfw,core::helper::FileRepository::getScenePath().c_str());
+    }
 }
 
 WindowBackend * GlfwBackend::getBackend() {
@@ -190,8 +196,6 @@ void GlfwBackend::setWindowSize(MainWindow * mw, std::pair<int, int> size) {
 void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
     auto it = s_windows_content.find(mw);
     if (it != s_windows_content.cend()) {
-        std::string full_name = name + " : " + core::helper::FileRepository::getScenePath();
-        glfwSetWindowTitle(it->second.glfw,full_name.c_str());
         it->second.name = name;
     }
 }
