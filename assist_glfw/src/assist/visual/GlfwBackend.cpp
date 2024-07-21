@@ -511,8 +511,9 @@ void GlfwBackend::loadWindowsFomXML() {
             if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
 
             for (unsigned i=0;i<ids.size();i++) {
-                BaseCustomGUI * c_gui = BaseCustomGUI::getCustomGuiFromId(ids[i]);
-                if (c_gui) setWindow(c_gui,window);
+                auto c_gui = core::Context::getRootContext()->internalData().get_or_create<CustomGui>();
+                BaseCustomGUI * gui = c_gui->getCustomGuiFromId(ids[i]);
+                if (gui) setWindow(gui,window);
             }
         });
     }
