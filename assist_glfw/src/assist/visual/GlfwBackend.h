@@ -26,9 +26,9 @@ public:
 
     std::string getWindowName(MainWindow * mw) override;
 
-    void setWindowPos(MainWindow * mw, std::pair<int,int> pos) override;
+    void setWindowPos(MainWindow * mw, const std::pair<int,int> & pos) override;
 
-    void setWindowSize(MainWindow * mw, std::pair<int,int>size) override;
+    void setWindowSize(MainWindow * mw, const std::pair<int,int> & size) override;
 
     void setFrequency(MainWindow * mw, double f) override;
 

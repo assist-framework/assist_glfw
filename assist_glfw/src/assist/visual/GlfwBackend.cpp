@@ -181,13 +181,13 @@ std::string GlfwBackend::getWindowName(MainWindow * mw) {
     return std::string("????");
 }
 
-void GlfwBackend::setWindowPos(MainWindow * mw, std::pair<int,int> pos) {
+void GlfwBackend::setWindowPos(MainWindow * mw, const std::pair<int, int> &pos) {
     auto it = s_windows_content.find(mw);
     if (it != s_windows_content.cend())
         glfwSetWindowPos(it->second.glfw, pos.first, pos.second);
 }
 
-void GlfwBackend::setWindowSize(MainWindow * mw, std::pair<int, int> size) {
+void GlfwBackend::setWindowSize(MainWindow * mw,const std::pair<int, int> & size) {
     auto it = s_windows_content.find(mw);
     if (it != s_windows_content.cend())
         glfwSetWindowSize(it->second.glfw, size.first, size.second);

@@ -22,7 +22,8 @@ static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/) {
 
     s_running = true;
     s_async_thread = new std::thread([=]() {
-        assist::visual::MainWindow::setBackend(assist::visual::GlfwBackend::getBackend());
+        auto backend = assist::core::Context::getRootContext()->internalData().get_or_create<assist::visual::Backend>();
+        backend->setBackend(assist::visual::GlfwBackend::getBackend());
 //        assist::core::helper::Scheduler::start();
         while (s_running) {
             if (!s_pause) assist::core::helper::Scheduler::step();
