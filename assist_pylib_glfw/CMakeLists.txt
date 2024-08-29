@@ -23,4 +23,8 @@ find_package(imgui REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_pylib assist_glfw imgui)
 
-create_package()
+assist_create_autoload(${PROJECT_NAME}
+    assist_glfw
+    assist_pylib
+)
+            

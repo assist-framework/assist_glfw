@@ -28,6 +28,4 @@ target_link_libraries(${PROJECT_NAME}
                       glfw
                       GL GLU GLEW
 )
-
-
-create_package()
+            
