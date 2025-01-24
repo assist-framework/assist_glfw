@@ -88,10 +88,6 @@ glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
 }
 
 void GlfwBackend::handle_keys() {
-    glfwMakeContextCurrent(s_main_window);
-
-    glfwPollEvents();
-
     //Executing it asynchronously to avoid segfault :
     // Indeed this destructor is always called during the mainWindow callback, but after the callback, the iterator pointing to its Scheduler::SchedulingData
     // in the Scheduler s_callbacks unordered_map is still in used (update the timer). So removing it now (deleting its entry in the map) will cause a segfault
@@ -103,19 +99,19 @@ void GlfwBackend::handle_keys() {
             toDelete_mw.push_back(it->first);
             assist::core::helper::Scheduler::removeScheduler(it->first);
         }
-
-//        if (s_windows_content.size() > 1 && it->second.custom_gui.empty()) {
-//            toDelete_mw.push_back(it->first);
-//            assist::core::helper::Scheduler::removeScheduler(it->first);
-//        }
     }
 
     if (toDelete_mw.size() && s_close_policy == CLOSE_APP_ON_FIRST_WINDOW_CLOSED) {
-        closeApplication();
+        toDelete_mw.clear();
+        for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+            toDelete_mw.push_back(it->first);
+        }
     }
 
     for (auto it=toDelete_mw.begin();it!=toDelete_mw.end();it++) {
         GLFWwindow* glfw = s_windows_content[*it].glfw;
+
+        glfwMakeContextCurrent(glfw);
 
         s_windows_content.erase(*it);
         delete (*it); // now we can safely delete the pointer
@@ -126,6 +122,11 @@ void GlfwBackend::handle_keys() {
     if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED) {
         assist::core::helper::Scheduler::stop();
     }
+
+
+    glfwMakeContextCurrent(s_main_window);
+
+    glfwPollEvents();
 
     for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
         std::string full_name = it->second.name + " : " + core::helper::FileRepository::getScenePath();
@@ -328,7 +329,6 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 //        return false;
 //    }
 
-
     mw->setContext();
 
     // Setup ImGui binding
@@ -362,20 +362,6 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 
     return true;
 }
-
-void GlfwBackend::closeApplication() {
-    for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
-//        glfwDestroyWindow(it->second.glfw);
-        it->first->close_window();
-//        assist::core::helper::Scheduler::removeScheduler(it->first);
-//        delete it->first; // now we can safely delete the pointer
-    }
-
-//    s_windows_content.clear();
-
-//    assist::core::helper::Scheduler::stop();
-}
-
 
 const std::set<BaseCustomGUI*> & GlfwBackend::getCustomGui(MainWindow * mw) {
     auto it = s_windows_content.find(mw);

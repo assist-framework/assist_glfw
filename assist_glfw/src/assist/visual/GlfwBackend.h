@@ -56,8 +56,6 @@ public:
 
     static WindowBackend * getBackend();
 
-    static void closeApplication();
-
     static void setClosePolicy(CLOSE_POLICY p);
 
     static void setLoadWindows(bool b);
@@ -69,14 +67,6 @@ public:
     void loadWindowsFomXML() override;
 
 private:
-//    void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData);
-
-//    GlfwBackend() {
-//        if (visual::MainWindow::getBackend()==NULL) {
-//            MainWindow::setBackend(this);
-//        }
-//    }
-
     static void handle_keys();
 
     static void update_window(GLFWwindow * window);
