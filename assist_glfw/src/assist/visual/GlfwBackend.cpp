@@ -9,6 +9,8 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_glfw.cpp>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
+#include <assist/visual/window/MainWindow.h>
+#include <assist/visual/window/ImguiWindow.h>
 
 namespace assist::visual {
 
