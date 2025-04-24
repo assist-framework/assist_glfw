@@ -48,10 +48,6 @@ public:
 
     const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * ) override;
 
-    void loadFromXml(core::helper::TreeElement::SPtr currXmlElem) override;
-
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override;
-
     MainWindow * getWindow(const std::string & name) override;
 
     static WindowBackend * getBackend();
@@ -64,14 +60,11 @@ public:
 
     unsigned getNbMainWindows() override;
 
-    void loadWindowsFomXML() override;
-
 private:
     static void handle_keys();
 
     static void update_window(GLFWwindow * window);
 
-    core::helper::TreeElement::SPtr m_loaded_xml;
 };
 
 }
