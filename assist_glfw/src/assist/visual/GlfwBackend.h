@@ -17,6 +17,11 @@ enum CLOSE_POLICY {
 
 class GlfwBackend : public WindowBackend {
 public:
+    struct WindowContent {
+        GLFWwindow* glfw;
+        std::string name;
+        std::set<BaseCustomGUI*> custom_gui;
+    };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
 
@@ -59,6 +64,8 @@ public:
     std::string getClassName() { return "GlfwBackend"; }
 
     unsigned getNbMainWindows() override;
+
+    static std::map<MainWindow*, WindowContent> & getAllWindows();
 
 private:
     static void handle_keys();

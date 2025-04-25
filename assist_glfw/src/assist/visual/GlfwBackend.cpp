@@ -14,14 +14,8 @@
 
 namespace assist::visual {
 
-struct WindowContent {
-    GLFWwindow* glfw;
-    std::string name;
-    std::set<BaseCustomGUI*> custom_gui;
-};
-
 static GlfwBackend * s_backend = NULL;
-static std::map<MainWindow*, WindowContent> s_windows_content;
+static std::map<MainWindow*, GlfwBackend::WindowContent> s_windows_content;
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
 static bool s_load_windows = true;
@@ -34,6 +28,10 @@ static MainWindow * mw_from_glfw(GLFWwindow * window) {
 
     std::cerr << "Error cannot find main window from glfw" << std::endl;
     return NULL;
+}
+
+std::map<MainWindow*, GlfwBackend::WindowContent> & GlfwBackend::getAllWindows() {
+    return s_windows_content;
 }
 
 void GlfwBackend::setClosePolicy(CLOSE_POLICY p) {
