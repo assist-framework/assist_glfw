@@ -20,7 +20,6 @@ public:
     struct WindowContent {
         GLFWwindow* glfw;
         std::string name;
-        std::set<BaseCustomGUI*> custom_gui;
     };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
@@ -43,18 +42,6 @@ public:
 
     void getMainWindows(std::vector<MainWindow *> & mw) override;
 
-    MainWindow * getWindow(BaseCustomGUI * mw) override;
-
-    void remove_from_all_windows(BaseCustomGUI * gui) override;
-
-    void setWindow(BaseCustomGUI * gui, MainWindow * mw) override;
-
-    void setWindow(BaseCustomGUI * gui, const std::string & name) override;
-
-    const std::set<BaseCustomGUI*> & getCustomGui(MainWindow * ) override;
-
-    MainWindow * getWindow(const std::string & name) override;
-
     static WindowBackend * getBackend();
 
     static void setClosePolicy(CLOSE_POLICY p);
@@ -66,6 +53,10 @@ public:
     unsigned getNbMainWindows() override;
 
     static std::map<MainWindow*, WindowContent> & getAllWindows();
+
+    MainWindow * getWindow(const std::string & name) override;
+
+    MainWindow * getWindow(size_t id) override;
 
 private:
     static void handle_keys();

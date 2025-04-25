@@ -363,77 +363,6 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     return true;
 }
 
-const std::set<BaseCustomGUI*> & GlfwBackend::getCustomGui(MainWindow * mw) {
-    auto it = s_windows_content.find(mw);
-    if (it != s_windows_content.cend()) {
-        return it->second.custom_gui;
-    }
-    std::cerr << "Cannot find window in backend" << std::endl;
-    static std::set<BaseCustomGUI*> tmp;
-    return tmp;
-}
-
-MainWindow * GlfwBackend::getWindow(BaseCustomGUI * mw) {
-    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
-        auto itc = it->second.custom_gui.find(mw);
-        if (itc != it->second.custom_gui.cend()) {
-            return it->first;
-        }
-    }
-
-    return NULL;
-}
-
-void GlfwBackend::remove_from_all_windows(BaseCustomGUI * gui) {
-    int reminaing_windows = s_windows_content.size();
-
-    for (auto it=s_windows_content.begin();it!=s_windows_content.end();it++) {
-        auto & c = it->second;
-
-        auto itc = c.custom_gui.find(gui);
-        if (itc == c.custom_gui.cend()) continue;
-
-        c.custom_gui.erase(gui);
-        if (reminaing_windows>1 && c.custom_gui.empty()) {
-            it->first->close_window();
-            reminaing_windows--;
-        }
-    }
-}
-
-void GlfwBackend::setWindow(BaseCustomGUI * gui, MainWindow * mw) {
-    if (mw == NULL) {
-        remove_from_all_windows(gui);
-        return;
-    }
-
-    auto it = s_windows_content.find(mw);
-    if (it == s_windows_content.cend()) {
-        std::cerr << "Error cannot find window" << std::endl;
-        return;
-    }
-    auto itc = it->second.custom_gui.find(gui);
-    if (itc != it->second.custom_gui.cend()) return; // the customgui is already in the correct window
-
-//    //remove the custom_gui from other windows
-//    for (auto itd=s_windows_content.begin();itd!=s_windows_content.end();itd++) {
-//        auto itc = itd->second.custom_gui.find(gui);
-//        if (itc == itd->second.custom_gui.cend()) continue;
-//        itd->second.custom_gui.erase(gui);
-//    }
-
-    remove_from_all_windows(gui);
-    it->second.custom_gui.insert(gui);
-}
-
-void GlfwBackend::setWindow(BaseCustomGUI * gui, const std::string & name) {
-    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
-        if (it->first->getName() == name) {
-            setWindow(gui,it->first);
-        }
-    }
-}
-
 MainWindow * GlfwBackend::getWindow(const std::string & name) {
     for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
         if (it->second.name == name) {
@@ -443,5 +372,16 @@ MainWindow * GlfwBackend::getWindow(const std::string & name) {
 
     return NULL;
 }
+
+MainWindow * GlfwBackend::getWindow(size_t id) {
+    for (auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
+        if (it->first->getId() == id) {
+            return it->first;
+        }
+    }
+
+    return NULL;
+}
+
 
 }
