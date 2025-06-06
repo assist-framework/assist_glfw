@@ -25,6 +25,10 @@ static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/) {
         auto backend = assist::core::Context::getRootContext()->internalData().get_or_create<assist::visual::Backend>();
         backend->setBackend(assist::visual::GlfwBackend::getBackend());
 //        assist::core::helper::Scheduler::start();
+
+        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("assist_pylib", 25);
+        if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
+
         while (s_running) {
             if (!s_pause) assist::core::helper::Scheduler::step();
         }
@@ -93,7 +97,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib_glfw(void) {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    AssistPythonModule::initModule();
+    AssistPythonModule::make_module_available(PyInit_libassist_pylib_glfw());
 }
 
 }
