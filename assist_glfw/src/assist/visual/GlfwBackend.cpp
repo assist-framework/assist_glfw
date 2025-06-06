@@ -47,9 +47,14 @@ unsigned GlfwBackend::getNbMainWindows() {
 }
 
 static bool initGlfw() {
+    if (!glfwInit()) {
+        std::cerr << "Cannot glfwInit" << std::endl;
+        return false;
+    }
+
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
 
 #if __APPLE__
 glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
@@ -60,10 +65,6 @@ glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GL_TRUE);
 glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
 #endif
 #endif
-    if (!glfwInit()) {
-        std::cerr << "Cannot glfwInit" << std::endl;
-        return false;
-    }
 
     glfwWindowHint(GLFW_VISIBLE, false);
 
