@@ -14,7 +14,6 @@
 
 namespace assist::visual {
 
-static GlfwBackend * s_backend = NULL;
 static std::map<MainWindow*, GlfwBackend::WindowContent> s_windows_content;
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
@@ -137,12 +136,19 @@ void GlfwBackend::handle_keys() {
 }
 
 WindowBackend * GlfwBackend::getBackend() {
+    static GlfwBackend * s_backend = NULL;
     if (s_backend == NULL) {
-        if (! initGlfw()) return NULL;
         s_backend = new GlfwBackend();
-        assist::core::helper::Scheduler::addScheduler(s_main_window,"glfw key",std::bind(&handle_keys),30);
-    }
 
+        assist::core::helper::Scheduler::executeLater([]() {
+            if (! initGlfw()) {
+                std::cerr << "Cannot initialize glfw !" << std::endl;
+                return ;
+            }
+
+            assist::core::helper::Scheduler::addScheduler(s_backend,"glfw key",std::bind(&handle_keys),30);
+        });
+    }
     return s_backend;
 }
 
@@ -358,6 +364,8 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     glfwSetCharCallback(window, &s_character_callback);
 //    glfwSetWindowPosCallback(window, &s_window_pos_callback);
 //    glfwSetWindowSizeCallback(window, &s_window_size_callback);
+
+    m_active_window = mw;
 
     assist::core::helper::Scheduler::addScheduler(mw,name,std::bind(&update_window,window),f);
 

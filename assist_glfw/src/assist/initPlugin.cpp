@@ -1,16 +1,12 @@
-#include <assist/core/helper/PluginRepository.h>
-#include <memory>
-#include <string.h>
-#include <thread>
-#include <iostream>
-#include <assist/core/helper/Scheduler.h>
-#include <GLFW/glfw3.h>
+#include <assist/core/Context.h>
+#include <assist/visual/GlfwBackend.h>
 
 namespace assist::visual {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-
+    auto backend = assist::core::Context::getRootContext()->internalData().get_or_create<assist::visual::Backend>();
+    backend->setBackend(assist::visual::GlfwBackend::getBackend());
 }
 
 }

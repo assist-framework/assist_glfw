@@ -16,14 +16,12 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(assist_core REQUIRED)
 find_package(assist_imgui REQUIRED)
 find_package(glfw3 3.3 REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME} 
-                      assist_core
                       assist_imgui
                       glfw
                       GL GLU GLEW
