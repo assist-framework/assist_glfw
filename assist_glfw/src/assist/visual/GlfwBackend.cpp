@@ -336,7 +336,7 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 //        return false;
 //    }
 
-    mw->setContext();
+    mw->createContext();
 
     // Setup ImGui binding
     if ( !ImGui_ImplGlfw_InitForOpenGL(window, true)) {

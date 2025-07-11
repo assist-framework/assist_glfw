@@ -8,6 +8,7 @@
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/core/helper/Scheduler.h>
 #include <thread>
+#include <dlfcn.h>
 
 namespace assist::pylib {
 
@@ -17,7 +18,7 @@ namespace assist::pylib {
 
 static PyObject * create_window(PyObject */*self*/, PyObject */*args*/) {
     auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("assist_pylib", 25);
-    if (window_glfw==NULL) AssistPython::returnError("Cannot create glfw window");
+    if (window_glfw==NULL) return AssistPython::returnError("Cannot create glfw window");
 
     return AssistPython::makePyPtr(window_glfw);
 }
