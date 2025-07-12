@@ -140,14 +140,14 @@ WindowBackend * GlfwBackend::getBackend() {
     if (s_backend == NULL) {
         s_backend = new GlfwBackend();
 
-        assist::core::helper::Scheduler::executeLater([]() {
+        // assist::core::helper::Scheduler::executeLater([]() {
             if (! initGlfw()) {
                 std::cerr << "Cannot initialize glfw !" << std::endl;
-                return ;
+                return NULL;
             }
 
             assist::core::helper::Scheduler::addScheduler(s_backend,"glfw key",std::bind(&handle_keys),30);
-        });
+        // });
     }
     return s_backend;
 }
