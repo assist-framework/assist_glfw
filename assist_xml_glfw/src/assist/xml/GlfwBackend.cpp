@@ -8,11 +8,11 @@
 
 namespace assist::xml {
 
-bool load(visual::GlfwBackend * glfw,TreeElement::SPtr loaded_xml) {
+bool load(visual::GlfwBackend * glfw,TreeElement * loaded_xml) {
 
     auto window_it = glfw->getAllWindows().begin();
     for (auto it=loaded_xml->childs().cbegin();it!=loaded_xml->childs().cend();it++) {
-        TreeElement::SPtr e = *it;
+        TreeElement * e = (*it);
         if (e->Value() != std::string("Window")) continue; // e have already processed that
 
         double freq = 25;
@@ -75,13 +75,13 @@ bool load(visual::GlfwBackend * glfw,TreeElement::SPtr loaded_xml) {
 
 
 
-bool save(visual::GlfwBackend * c,TreeElement::SPtr currXmlElem) {
-    TreeElement::SPtr glfw = TreeElement::create("GlfwBackend");
+bool save(visual::GlfwBackend * c,TreeElement * currXmlElem) {
+    TreeElement * glfw = currXmlElem->createChild("GlfwBackend");
 
     for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
         visual::MainWindow* w = it->first;
 
-        TreeElement::SPtr component = TreeElement::create("Window");
+        TreeElement * component = glfw->createChild("Window");
         component->setAttribute("name", w->getName());
         component->setAttribute("frequency", w->getFrequency());
         component->setAttribute("x", w->getPos().first);
@@ -89,11 +89,7 @@ bool save(visual::GlfwBackend * c,TreeElement::SPtr currXmlElem) {
         component->setAttribute("w", w->getSize().first);
         component->setAttribute("h", w->getSize().second);
         component->setAttribute("id", w->getId());
-
-        glfw->insertEndChild(component);
     }
-
-    currXmlElem->insertEndChild(glfw);
 
     return true;
 }
