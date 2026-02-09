@@ -13,8 +13,7 @@ namespace XML_GlfwBackend {
     bool load(visual::GlfwBackend * glfw,TreeElement * loaded_xml) {
 
         auto window_it = glfw->getAllWindows().begin();
-        for (auto it=loaded_xml->childs().cbegin();it!=loaded_xml->childs().cend();it++) {
-            TreeElement * e = (*it);
+        for (auto e : loaded_xml->childs()) {
             if (e->Value() != std::string("Window")) continue; // e have already processed that
 
             double freq = 25;
@@ -78,12 +77,12 @@ namespace XML_GlfwBackend {
 
 
     bool save(visual::GlfwBackend * c,TreeElement * currXmlElem) {
-        TreeElement * glfw = currXmlElem->createChild("GlfwBackend");
+        TreeElement * glfw = currXmlElem->addChild("GlfwBackend");
 
         for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
             visual::MainWindow* w = it->first;
 
-            TreeElement * component = glfw->createChild("Window");
+            TreeElement * component = glfw->addChild("Window");
             component->setAttribute("name", w->getName());
             component->setAttribute("frequency", w->getFrequency());
             component->setAttribute("x", w->getPos().first);
