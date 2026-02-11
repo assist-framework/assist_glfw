@@ -25,13 +25,13 @@ namespace XML_GlfwBackend {
             std::string name = std::string("external_window_") + std::to_string((long) glfw);
             size_t ids;
 
-            e->getAttribute("name",name);
-            e->getAttribute("frequency",freq);
-            e->getAttribute("x",x);
-            e->getAttribute("y",y);
-            e->getAttribute("w",w);
-            e->getAttribute("h",h);
-            e->getAttribute("id",ids);
+            e->readAttribute("name",name);
+            e->readAttribute("frequency",freq);
+            e->readAttribute("x",x);
+            e->readAttribute("y",y);
+            e->readAttribute("w",w);
+            e->readAttribute("h",h);
+            e->readAttribute("id",ids);
 
             visual::MainWindow * mw = NULL;
             if (window_it != glfw->getAllWindows().cend()) {
@@ -83,13 +83,13 @@ namespace XML_GlfwBackend {
             visual::MainWindow* w = it->first;
 
             TreeElement * component = glfw->addChild("Window");
-            component->setAttribute("name", w->getName());
-            component->setAttribute("frequency", w->getFrequency());
-            component->setAttribute("x", w->getPos().first);
-            component->setAttribute("y", w->getPos().second);
-            component->setAttribute("w", w->getSize().first);
-            component->setAttribute("h", w->getSize().second);
-            component->setAttribute("id", w->getId());
+            component->writeAttribute("name", w->getName());
+            component->writeAttribute("frequency", w->getFrequency());
+            component->writeAttribute("x", w->getPos().first);
+            component->writeAttribute("y", w->getPos().second);
+            component->writeAttribute("w", w->getSize().first);
+            component->writeAttribute("h", w->getSize().second);
+            component->writeAttribute("id", w->getId());
         }
 
         return true;
