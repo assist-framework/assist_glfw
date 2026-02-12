@@ -23,7 +23,7 @@ namespace XML_GlfwBackend {
             int h = -1;
 
             std::string name = std::string("external_window_") + std::to_string((long) glfw);
-            size_t ids;
+            size_t ids = 0;
 
             e->readAttribute("name",name);
             e->readAttribute("frequency",freq);
