@@ -1,7 +1,7 @@
 #pragma once
 
 #include <memory>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/window/MainWindow.h>
 

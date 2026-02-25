@@ -1,4 +1,4 @@
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/visual/GlfwBackend.h>
 
 namespace assist::visual {
