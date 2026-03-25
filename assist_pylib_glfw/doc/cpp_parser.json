@@ -1,7 +1,10 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_pylib_glfw/src/initPlugin.cpp": {
-        "file_timestamp": 1752244835,
-        "include_path": "initPlugin.cpp",
-        "module": "assist_pylib_glfw"
+    "dependencies": "assist_core;assist_pylib;assist_glfw",
+    "module": "assist_pylib_glfw",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_pylib_glfw/src/initPlugin.cpp": {
+            "file_timestamp": 1752244835,
+            "include_path": "initPlugin.cpp"
+        }
     }
 }
