@@ -1,0 +1,42 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/initPlugin.cpp": {
+        "file_timestamp": 1772437439,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_glfw"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/visual/GlfwBackend.cpp": {
+        "file_timestamp": 1752576323,
+        "include_path": "assist/visual/GlfwBackend.cpp",
+        "module": "assist_glfw"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/visual/GlfwBackend.h": {
+        "classes": {
+            "GlfwBackend": {
+                "bases": [
+                    "WindowBackend"
+                ],
+                "members": {
+                    "name": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "std::string getClassName()"
+                ],
+                "namespace": "assist::visual"
+            },
+            "WindowContent": {
+                "internal-class": "GlfwBackend",
+                "members": {
+                    "name": {
+                        "type": "std::string"
+                    }
+                },
+                "namespace": "assist::visual"
+            }
+        },
+        "file_timestamp": 1772437439,
+        "include_path": "assist/visual/GlfwBackend.h",
+        "module": "assist_glfw"
+    }
+}
