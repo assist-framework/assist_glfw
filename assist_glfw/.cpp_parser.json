@@ -2,15 +2,15 @@
     "dependencies": "assist_imgui",
     "module": "assist_glfw",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1772437439,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/visual/GlfwBackend.cpp": {
+        "src/assist/visual/GlfwBackend.cpp": {
             "file_timestamp": 1752576323,
             "include_path": "assist/visual/GlfwBackend.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_glfw/src/assist/visual/GlfwBackend.h": {
+        "src/assist/visual/GlfwBackend.h": {
             "classes": {
                 "GlfwBackend": {
                     "bases": [

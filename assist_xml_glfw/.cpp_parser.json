@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_xml;assist_glfw",
     "module": "assist_xml_glfw",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_glfw/assist_xml_glfw/src/assist/xml/GlfwBackend.cpp": {
+        "src/assist/xml/GlfwBackend.cpp": {
             "file_timestamp": 1770987402,
             "include_path": "assist/xml/GlfwBackend.cpp"
         }
