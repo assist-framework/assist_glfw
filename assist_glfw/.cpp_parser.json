@@ -3,11 +3,11 @@
     "module": "assist_glfw",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1772048652,
+            "file_hash": "2e7fd338b372c274",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/visual/GlfwBackend.cpp": {
-            "file_timestamp": 1763160240,
+            "file_hash": "d2627007dd17b298",
             "include_path": "assist/visual/GlfwBackend.cpp"
         },
         "src/assist/visual/GlfwBackend.h": {
@@ -32,7 +32,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1772048657,
+            "file_hash": "bc8c47fca131a8e7",
             "include_path": "assist/visual/GlfwBackend.h"
         }
     }
