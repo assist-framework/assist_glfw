@@ -40,7 +40,7 @@ namespace XML_GlfwBackend {
             }
 
             //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-            assist::core::helper::Scheduler::executeLater([glfw,mw,freq,x,y,w,h,name,ids] {
+            assist::core::helper::Scheduler::executeLater([mw,freq,x,y,w,h,name,ids] {
                 visual::MainWindow * window = mw;
 
                 if (window==NULL) {

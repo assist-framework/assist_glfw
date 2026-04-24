@@ -5,7 +5,7 @@
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/window/MainWindow.h>
 
-class GLFWwindow;
+struct GLFWwindow;
 
 namespace assist::visual {
 
@@ -48,7 +48,7 @@ public:
 
     static void setLoadWindows(bool b);
 
-    std::string getClassName() { return "GlfwBackend"; }
+    std::string getClassName() override { return "GlfwBackend"; }
 
     unsigned getNbMainWindows() override;
 
