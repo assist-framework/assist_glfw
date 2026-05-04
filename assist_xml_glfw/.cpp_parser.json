@@ -3,7 +3,7 @@
     "module": "assist_xml_glfw",
     "sources": {
         "src/assist/xml/GlfwBackend.cpp": {
-            "file_hash": "6c99062dc6558e8e",
+            "file_hash": "4601fe7ba5c3f159",
             "include_path": "assist/xml/GlfwBackend.cpp"
         }
     }
