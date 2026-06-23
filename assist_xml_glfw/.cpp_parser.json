@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;assist_xml;assist_glfw",
+    "dependencies": "assist_core;assist_glfw",
     "module": "assist_xml_glfw",
     "sources": {
         "src/assist/xml/GlfwBackend.cpp": {
