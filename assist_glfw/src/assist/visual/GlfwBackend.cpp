@@ -14,7 +14,7 @@
 
 namespace assist::visual {
 
-static std::map<MainWindow*, GlfwBackend::WindowContent> s_windows_content;
+static std::unordered_map<MainWindow*, GlfwBackend::WindowContent> s_windows_content;
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
 static bool s_load_windows = true;
@@ -29,8 +29,14 @@ static MainWindow * mw_from_glfw(GLFWwindow * window) {
     return NULL;
 }
 
-std::map<MainWindow*, GlfwBackend::WindowContent> & GlfwBackend::getAllWindows() {
+std::unordered_map<MainWindow*, GlfwBackend::WindowContent> & GlfwBackend::getAllWindows() {
     return s_windows_content;
+}
+
+GLFWwindow* GlfwBackend::getGLFWWindow(MainWindow * mw) {
+    auto it = s_windows_content.find(mw);
+    if (it == s_windows_content.cend()) return NULL;
+    return it->second.glfw;
 }
 
 void GlfwBackend::setClosePolicy(CLOSE_POLICY p) {

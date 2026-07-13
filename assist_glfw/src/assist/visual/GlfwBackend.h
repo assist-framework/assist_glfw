@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <assist/core/model/Context.h>
 #include <assist/visual/window/WindowBackend.h>
 #include <assist/visual/window/MainWindow.h>
@@ -25,6 +24,8 @@ public:
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
 
     std::pair<int,int> getWindowSize(MainWindow * mw) override;
+
+    static GLFWwindow* getGLFWWindow(MainWindow * mw);
 
     double getFrequency(MainWindow * mw) override;
 
@@ -52,7 +53,7 @@ public:
 
     unsigned getNbMainWindows() override;
 
-    static std::map<MainWindow*, WindowContent> & getAllWindows();
+    static std::unordered_map<MainWindow*, WindowContent> & getAllWindows();
 
     MainWindow * getWindow(const std::string & name) override;
 
