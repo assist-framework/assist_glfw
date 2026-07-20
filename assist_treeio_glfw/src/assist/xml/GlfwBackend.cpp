@@ -1,19 +1,18 @@
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/TreeIOParser.h>
 #include <assist/visual/GlfwBackend.h>
-#include <assist/xml/XMLFactory.h>
-#include <assist/xml/XmlLoader.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/window/ImguiWindow.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_GlfwBackend {
+namespace TreeIO_GlfwBackend {
 
-    bool load(visual::GlfwBackend * glfw,TreeElement * loaded_xml) {
+    bool load(visual::GlfwBackend * glfw,TreeElement * loaded) {
 
         auto window_it = glfw->getAllWindows().begin();
-        for (auto e : loaded_xml->childs()) {
+        for (auto e : loaded->childs()) {
             if (e->Value() != std::string("Window")) continue; // e have already processed that
 
             double freq = 25;
@@ -76,8 +75,8 @@ namespace XML_GlfwBackend {
 
 
 
-    bool save(visual::GlfwBackend * c,TreeElement * currXmlElem) {
-        TreeElement * glfw = currXmlElem->addChild("GlfwBackend");
+    bool save(visual::GlfwBackend * c,TreeElement * currElem) {
+        TreeElement * glfw = currElem->addChild("GlfwBackend");
 
         for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
             visual::MainWindow* w = it->first;
@@ -97,8 +96,8 @@ namespace XML_GlfwBackend {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<visual::GlfwBackend>(&load);
-        XMLSaveFactory::add<visual::GlfwBackend>(&save);
+        TreeIOLoadFactory::add<visual::GlfwBackend>(&load);
+        TreeIOSaveFactory::add<visual::GlfwBackend>(&save);
     }
 }
 
