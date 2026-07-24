@@ -1,3 +1,3 @@
 add_assist_plugin(assist_glfw)
 add_assist_plugin(assist_pylib_glfw)
-add_assist_plugin(assist_treeio_glfw)
+add_assist_plugin(assist_ast_glfw)
