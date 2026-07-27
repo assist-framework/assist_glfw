@@ -1,0 +1,130 @@
+#include <assist/core/model/Base.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/visual/GlfwBackend.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/window/ImguiWindow.h>
+
+namespace assist::ast {
+
+namespace AST_GlfwBackend {
+
+    bool load(visual::GlfwBackend * glfw,AstElement * elmt) {
+        auto loaded = elmt->as<AstInternalDataElement>();
+        if (!loaded) return false;
+
+        auto window_it = glfw->getAllWindows().begin();
+        for (auto e : loaded->getChilds()) {
+            if (e->getClassName() != std::string("Window")) continue; // e have already processed that
+
+            double freq = 25;
+            int x = -1;
+            int y = -1;
+            int w = -1;
+            int h = -1;
+
+            std::string name = std::string("external_window_") + std::to_string((long) glfw);
+            size_t ids = 0;
+
+            if (auto attr = e->getAttribute("name")) attr->readValue(name);
+            if (auto attr = e->getAttribute("frequency")) attr->readValue(freq);
+            if (auto attr = e->getAttribute("x")) attr->readValue(x);
+            if (auto attr = e->getAttribute("y")) attr->readValue(y);
+            if (auto attr = e->getAttribute("w")) attr->readValue(w);
+            if (auto attr = e->getAttribute("h")) attr->readValue(h);
+            if (auto attr = e->getAttribute("id")) attr->readValue(ids);
+
+            visual::MainWindow * mw = NULL;
+            if (window_it != glfw->getAllWindows().cend()) {
+                mw = window_it->first;
+                window_it++;
+            }
+
+            //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
+            assist::core::helper::Scheduler::executeLater([mw,freq,x,y,w,h,name,ids] {
+                visual::MainWindow * window = mw;
+
+                if (window==NULL) {
+                    window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(name.c_str(), freq);
+                    if (window==NULL) {
+                        std::cerr << "Cannot create external glfw window" << std::endl;
+                        return;
+                    }
+                } else {
+                    window->setName(name);
+                    window->setFrequency(freq);
+                }
+
+                if (ids!=0) window->setId(ids);
+                if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
+                if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
+            });
+        }
+
+        if (! glfw->getAllWindows().empty()) {
+            //never delete first window
+            if (window_it == glfw->getAllWindows().cbegin())
+                window_it++;
+
+            //destroy ununsed windows
+            for(;window_it!=glfw->getAllWindows().cend();window_it++) {
+                window_it->first->close_window();
+            }
+        }
+
+        return true;
+    }
+
+    bool save(visual::GlfwBackend * c,AstElement * elmt) {
+        auto currElem = elmt->as<AstInternalDataElement>();
+        if (! currElem) return false;
+
+        auto ast_backend = AstInternalDataElement::create("GlfwBackend");
+        currElem->addChild(ast_backend);
+
+        for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
+            visual::MainWindow* w = it->first;
+
+            auto ast_window = AstInternalDataElement::create("Window");
+            ast_backend->addChild(ast_window);
+
+            auto name = AstAttribute::create("name");
+            name->setValue(w->getName());
+            ast_window->addAttribute(name);
+
+            auto frequency = AstAttribute::create("frequency");
+            frequency->setValue(w->getFrequency());
+            ast_window->addAttribute(frequency);
+
+            auto x = AstAttribute::create("x");
+            x->setValue(w->getPos().first);
+            ast_window->addAttribute(x);
+
+            auto y = AstAttribute::create("y");
+            y->setValue(w->getPos().second);
+            ast_window->addAttribute(y);
+
+            auto width = AstAttribute::create("w");
+            width->setValue(w->getSize().first);
+            ast_window->addAttribute(width);
+
+            auto height = AstAttribute::create("h");
+            height->setValue(w->getSize().second);
+            ast_window->addAttribute(height);
+
+            auto id = AstAttribute::create("id");
+            id->setValue(w->getId());
+            ast_window->addAttribute(id);
+        }
+
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        AstLoadFactory::add<visual::GlfwBackend>(&load);
+        AstSaveFactory::add<visual::GlfwBackend>(&save);
+    }
+}
+
+}
