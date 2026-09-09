@@ -4,6 +4,7 @@
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
+#include <fstream>
 #include <GLFW/glfw3.h>
 #include <assist/core/helper/Scheduler.h>
 #include <imgui_impl_glfw.h>
@@ -37,6 +38,52 @@ GLFWwindow* GlfwBackend::getGLFWWindow(MainWindow * mw) {
     auto it = s_windows_content.find(mw);
     if (it == s_windows_content.cend()) return NULL;
     return it->second.glfw;
+}
+
+void GlfwBackend::renderOnce(MainWindow* mw) {
+    if (GLFWwindow* window = getGLFWWindow(mw)) update_window(window);
+}
+
+bool GlfwBackend::saveBMP(MainWindow* mw, const std::string& path,bool offline) {
+    GLFWwindow* window = getGLFWWindow(mw);
+    if (!window) return false;
+    glfwMakeContextCurrent(window);
+    int width = 0, height = 0;
+    glfwGetFramebufferSize(window, &width, &height);
+    if (width <= 0 || height <= 0) return false;
+    std::vector<unsigned char> pixels(static_cast<size_t>(width) * height * 3);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+
+    if (offline) {
+        glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+    } else {
+        glReadBuffer(GL_FRONT);     // <-- important
+        glFinish();                // utile pour le test
+
+        glReadPixels(
+            0, 0,
+            width, height,
+            GL_RGB,
+            GL_UNSIGNED_BYTE,
+            pixels.data()
+        );
+    }
+
+    std::ofstream file(path, std::ios::binary);
+    if (!file) return false;
+    const unsigned row = static_cast<unsigned>((width * 3 + 3) & ~3);
+    const unsigned image = row * height, size = 54 + image;
+    unsigned char header[54] = {'B','M'};
+    auto put = [&header](int offset, unsigned value) { for (int i = 0; i < 4; ++i) header[offset + i] = value >> (8 * i); };
+    put(2, size); put(10, 54); put(14, 40); put(18, width); put(22, height); header[26] = 1; header[28] = 24; put(34, image);
+    file.write(reinterpret_cast<const char*>(header), sizeof(header));
+    std::vector<unsigned char> line(row);
+    for (int y = 0; y < height; ++y) {
+        const auto* source = pixels.data() + static_cast<size_t>(y) * width * 3;
+        for (int x = 0; x < width; ++x) { line[x * 3] = source[x * 3 + 2]; line[x * 3 + 1] = source[x * 3 + 1]; line[x * 3 + 2] = source[x * 3]; }
+        file.write(reinterpret_cast<const char*>(line.data()), row);
+    }
+    return static_cast<bool>(file);
 }
 
 void GlfwBackend::setClosePolicy(CLOSE_POLICY p) {

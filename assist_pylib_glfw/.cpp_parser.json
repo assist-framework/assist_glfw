@@ -3,7 +3,7 @@
     "module": "assist_pylib_glfw",
     "sources": {
         "src/initPlugin.cpp": {
-            "file_hash": "dc0093a7504f5b7c",
+            "file_hash": "cb04bcaf3a1ee3a9",
             "include_path": "initPlugin.cpp"
         }
     }

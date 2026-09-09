@@ -7,7 +7,7 @@
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/visual/GlfwBackend.cpp": {
-            "file_hash": "5036aa13a86efacf",
+            "file_hash": "fb11b53cd943e414",
             "include_path": "assist/visual/GlfwBackend.cpp"
         },
         "src/assist/visual/GlfwBackend.h": {
@@ -20,6 +20,7 @@
                         "name": "std::string"
                     },
                     "methods": [
+                        "bool saveImage(MainWindow* mw, const std::string& path,bool offline) override",
                         "std::string getClassName() override"
                     ],
                     "namespace": "assist::visual"
@@ -32,7 +33,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "f5c493fee0579a6b",
+            "file_hash": "e46c7149d0f15868",
             "include_path": "assist/visual/GlfwBackend.h"
         }
     }

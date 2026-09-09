@@ -9,6 +9,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <thread>
 #include <dlfcn.h>
+#include <GLFW/glfw3.h>
 
 namespace assist::pylib {
 
@@ -21,6 +22,29 @@ static PyObject * create_window(PyObject */*self*/, PyObject */*args*/) {
     if (window_glfw==NULL) return AssistPython::returnError("Cannot create glfw window");
 
     return AssistPython::makePyPtr(window_glfw);
+}
+
+static PyObject * create_headless_window(PyObject*, PyObject*) {
+    auto* window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("assist_pylib_headless", 25);
+    if (!window) return AssistPython::returnError("Cannot create glfw window");
+    window->setSize({1280, 720});
+    glfwHideWindow(assist::visual::GlfwBackend::getGLFWWindow(window));
+    return AssistPython::makePyPtr(window);
+}
+
+static PyObject * render(PyObject*, PyObject* args) {
+    auto parsed = AssistPython::parseArguments<assist::visual::MainWindow>(args);
+    if (!parsed->isValid()) return AssistPython::returnError(parsed->error());
+    assist::visual::GlfwBackend::renderOnce(parsed->get<0>());
+    return AssistPython::returnNone();
+}
+
+static PyObject * save_bmp(PyObject*, PyObject* args) {
+    auto parsed = AssistPython::parseArguments<assist::visual::MainWindow, std::string>(args);
+    if (!parsed->isValid()) return AssistPython::returnError(parsed->error());
+    if (!assist::visual::GlfwBackend::saveBMP(parsed->get<0>(), *parsed->get<1>(),true))
+        return AssistPython::returnError("Cannot save BMP");
+    return AssistPython::returnNone();
 }
 
 //static PyObject * open_glfw_window(PyObject */*self*/, PyObject */*args*/) {
@@ -51,6 +75,9 @@ static PyObject * create_window(PyObject */*self*/, PyObject */*args*/) {
 static PyModuleDef * getModule() {
     static PyMethodDef module_commands[] = {
         {"create_window",  create_window, METH_NOARGS, "Open a gui"},
+        {"create_headless_window", create_headless_window, METH_NOARGS, "Create a hidden render window."},
+        {"render", render, METH_VARARGS, "Render one frame."},
+        {"save_bmp", save_bmp, METH_VARARGS, "Save the current framebuffer as BMP."},
         {NULL, NULL, 0, NULL}        /* Sentinel */
     };
 

@@ -26,6 +26,9 @@ public:
     std::pair<int,int> getWindowSize(MainWindow * mw) override;
 
     static GLFWwindow* getGLFWWindow(MainWindow * mw);
+    static void renderOnce(MainWindow* mw);
+    static bool saveBMP(MainWindow* mw, const std::string& path, bool offline);
+    bool saveImage(MainWindow* mw, const std::string& path,bool offline) override { return saveBMP(mw, path,offline); }
 
     double getFrequency(MainWindow * mw) override;
 
@@ -67,4 +70,3 @@ private:
 };
 
 }
-
