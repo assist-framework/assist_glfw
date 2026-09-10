@@ -3,7 +3,7 @@
     "module": "assist_glfw",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_hash": "2e7fd338b372c274",
+            "file_hash": "782eb399f7566f85",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/visual/GlfwBackend.cpp": {
