@@ -7,7 +7,7 @@
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/visual/GlfwBackend.cpp": {
-            "file_hash": "fb11b53cd943e414",
+            "file_hash": "c36a110c9dd2e3ea",
             "include_path": "assist/visual/GlfwBackend.cpp"
         },
         "src/assist/visual/GlfwBackend.h": {

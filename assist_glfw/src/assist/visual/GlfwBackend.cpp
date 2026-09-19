@@ -66,7 +66,7 @@ bool GlfwBackend::saveBMP(MainWindow* mw, const std::string& path,bool offline) 
             GL_RGB,
             GL_UNSIGNED_BYTE,
             pixels.data()
-        );
+            );
     }
 
     std::ofstream file(path, std::ios::binary);
@@ -99,22 +99,47 @@ unsigned GlfwBackend::getNbMainWindows() {
 }
 
 static bool initGlfw() {
+    glfwSetErrorCallback([](int error, const char* description) {
+        std::cerr << "GLFW ERROR " << error << ": "
+                  << (description ? description : "")
+                  << std::endl;
+    });
+
+#if GLFW_VERSION_MAJOR > 3 || (GLFW_VERSION_MAJOR == 3 && GLFW_VERSION_MINOR >= 4)
+    // std::cout << "GLFW runtime: " << glfwGetVersionString() << std::endl;
+    // std::cout << "GLFW X11 support: "
+    //           << glfwPlatformSupported(GLFW_PLATFORM_X11) << std::endl;
+    // std::cout << "GLFW Wayland support: "
+    //           << glfwPlatformSupported(GLFW_PLATFORM_WAYLAND) << std::endl;
+
+    // Assist historically relies on X11 semantics. GLFW 3.4 can otherwise
+    // select Wayland automatically when both backends are available.
+    if (glfwPlatformSupported(GLFW_PLATFORM_X11)) {
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+    }
+#endif
+
     if (!glfwInit()) {
         std::cerr << "Cannot glfwInit" << std::endl;
         return false;
     }
+
+// #if GLFW_VERSION_MAJOR > 3 || (GLFW_VERSION_MAJOR == 3 && GLFW_VERSION_MINOR >= 4)
+//     std::cout << "GLFW selected platform: "
+//               << glfwGetPlatform() << std::endl;
+// #endif
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
 
 #if __APPLE__
-glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #ifdef GLFW_COCOA_RETINA_FRAMEBUFFER
-glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GL_TRUE);
+    glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GL_TRUE);
 #endif
 #ifdef GLFW_COCOA_GRAPHICS_SWITCHING
-glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
+    glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
 #endif
 #endif
 
@@ -124,14 +149,22 @@ glfwWindowHint(GLFW_COCOA_GRAPHICS_SWITCHING, GL_TRUE);
 
     glfwWindowHint(GLFW_VISIBLE, true);
 
-    if (! s_main_window) {
+    if (!s_main_window) {
         std::cerr << "CANNOT CREATE OPENGL MAIN CONTEXT !!!!" << std::endl;
+        glfwTerminate();
         return false;
     }
 
     glfwMakeContextCurrent(s_main_window);
-    if (glewInit()) {
-        std::cerr << "cannot init_glew" << std::endl;
+
+    const GLenum glew_error = glewInit();
+    if (glew_error != GLEW_OK) {
+        std::cerr << "cannot init_glew: "
+                  << reinterpret_cast<const char*>(glewGetErrorString(glew_error))
+                  << std::endl;
+        glfwDestroyWindow(s_main_window);
+        s_main_window = NULL;
+        glfwTerminate();
         return false;
     }
 
@@ -184,22 +217,30 @@ void GlfwBackend::handle_keys() {
     for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
         std::string full_name = it->second.name + " : " + core::helper::FileRepository::getScenePath();
         glfwSetWindowTitle(it->second.glfw,full_name.c_str());
-//        glfwSetWindowTitle(it->second.glfw,core::helper::FileRepository::getScenePath().c_str());
+        //        glfwSetWindowTitle(it->second.glfw,core::helper::FileRepository::getScenePath().c_str());
     }
 }
 
 WindowBackend * GlfwBackend::getBackend() {
     static GlfwBackend * s_backend = NULL;
-    if (s_backend == NULL) {
-        s_backend = new GlfwBackend();
 
-        if (! initGlfw()) {
+    if (s_backend == NULL) {
+        GlfwBackend* backend = new GlfwBackend();
+
+        if (!initGlfw()) {
             std::cerr << "Cannot initialize glfw !" << std::endl;
+            delete backend;
             return NULL;
         }
 
-        assist::core::helper::Scheduler::addScheduler(s_backend,"glfw key",[]() { handle_keys(); },30);
+        s_backend = backend;
+        assist::core::helper::Scheduler::addScheduler(
+            s_backend,
+            "glfw key",
+            []() { handle_keys(); },
+            30);
     }
+
     return s_backend;
 }
 
@@ -280,7 +321,7 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
 
     glfwMakeContextCurrent(window);
-//    glfwPollEvents();
+    //    glfwPollEvents();
 
     mw->setContext();
 
@@ -293,10 +334,10 @@ void GlfwBackend::update_window(GLFWwindow * window) {
 
     mw->draw_window();
 
-//    mw->draw_begin();
-//        MainMenuBar::getMenuBar()->draw_menu(mw);
-//        mw->draw_content();
-//    mw->draw_end();
+    //    mw->draw_begin();
+    //        MainMenuBar::getMenuBar()->draw_menu(mw);
+    //        mw->draw_content();
+    //    mw->draw_end();
 
     glfwSwapBuffers(window);
 }
@@ -368,7 +409,7 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
 
 
 bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
-//    m_name = name;
+    //    m_name = name;
     //share opengl context
     GLFWwindow* window = glfwCreateWindow(1280, 720, name, NULL, s_main_window);
 
@@ -379,13 +420,13 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 
     glfwMakeContextCurrent(window);
 
-//    glfwSetWindowFocusCallback(m_window, window_focus_callback);
-//    s_focusedWindow=m_window;
+    //    glfwSetWindowFocusCallback(m_window, window_focus_callback);
+    //    s_focusedWindow=m_window;
 
-//    if (glewInit()) {
-//        std::cerr << "cannot init_glew" << std::endl;
-//        return false;
-//    }
+    //    if (glewInit()) {
+    //        std::cerr << "cannot init_glew" << std::endl;
+    //        return false;
+    //    }
 
     mw->createContext();
 
@@ -413,8 +454,8 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     glfwSetCursorEnterCallback(window, &s_cursor_enter_callback);
     glfwSetKeyCallback(window, &s_key_callback);
     glfwSetCharCallback(window, &s_character_callback);
-//    glfwSetWindowPosCallback(window, &s_window_pos_callback);
-//    glfwSetWindowSizeCallback(window, &s_window_size_callback);
+    //    glfwSetWindowPosCallback(window, &s_window_pos_callback);
+    //    glfwSetWindowSizeCallback(window, &s_window_size_callback);
 
     m_active_window = mw;
 
@@ -442,6 +483,5 @@ MainWindow * GlfwBackend::getWindow(size_t id) {
 
     return NULL;
 }
-
 
 }
