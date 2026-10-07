@@ -20,6 +20,7 @@
                         "name": "std::string"
                     },
                     "methods": [
+                        "~GlfwBackend()",
                         "bool saveImage(MainWindow* mw, const std::string& path,bool offline) override",
                         "std::string getClassName() override"
                     ],
@@ -33,7 +34,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "e46c7149d0f15868",
+            "file_hash": "3aa76e1c3e55ff3b",
             "include_path": "assist/visual/GlfwBackend.h"
         }
     }
