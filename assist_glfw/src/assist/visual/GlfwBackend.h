@@ -16,6 +16,8 @@ enum CLOSE_POLICY {
 
 class GlfwBackend : public WindowBackend {
 public:
+    virtual ~GlfwBackend() = default;
+
     struct WindowContent {
         GLFWwindow* glfw;
         std::string name;
