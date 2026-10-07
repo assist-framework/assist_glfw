@@ -22,8 +22,10 @@ find_package(assist_pylib REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_pylib assist_glfw)
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_glfw
-    assist_pylib
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_glfw
+assist_pylib
+]])
             
