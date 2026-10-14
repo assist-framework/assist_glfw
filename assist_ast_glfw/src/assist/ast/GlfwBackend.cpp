@@ -18,6 +18,7 @@ namespace AST_GlfwBackend {
             if (e->getClassName() != std::string("Window")) continue; // e have already processed that
 
             double freq = 25;
+            bool vsync = false;
             int x = -1;
             int y = -1;
             int w = -1;
@@ -28,6 +29,7 @@ namespace AST_GlfwBackend {
 
             if (auto attr = e->getAttribute("name")) attr->readValue(name);
             if (auto attr = e->getAttribute("frequency")) attr->readValue(freq);
+            if (auto attr = e->getAttribute("vsync")) attr->readValue(vsync);
             if (auto attr = e->getAttribute("x")) attr->readValue(x);
             if (auto attr = e->getAttribute("y")) attr->readValue(y);
             if (auto attr = e->getAttribute("w")) attr->readValue(w);
@@ -41,7 +43,7 @@ namespace AST_GlfwBackend {
             }
 
             //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-            assist::core::helper::Scheduler::executeLater([mw,freq,x,y,w,h,name,ids] {
+            assist::core::helper::Scheduler::executeLater([mw,freq,vsync,x,y,w,h,name,ids] {
                 visual::MainWindow * window = mw;
 
                 if (window==NULL) {
@@ -54,6 +56,11 @@ namespace AST_GlfwBackend {
                     window->setName(name);
                     window->setFrequency(freq);
                 }
+
+                // Old scenes have no "vsync" attribute and remain unthrottled
+                // by the display's swap interval by default.
+                if (auto * windowBackend = window->getBackend()->getBackend())
+                    windowBackend->setVSync(window, vsync);
 
                 if (ids!=0) window->setId(ids);
                 if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
@@ -95,6 +102,10 @@ namespace AST_GlfwBackend {
             auto frequency = AstAttribute::create("frequency");
             frequency->setValue(w->getFrequency());
             ast_window->addAttribute(frequency);
+
+            auto vsync = AstAttribute::create("vsync");
+            vsync->setValue(c->getVSync(w));
+            ast_window->addAttribute(vsync);
 
             auto x = AstAttribute::create("x");
             x->setValue(w->getPos().first);

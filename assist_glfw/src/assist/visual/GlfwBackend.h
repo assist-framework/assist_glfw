@@ -21,6 +21,8 @@ public:
     struct WindowContent {
         GLFWwindow* glfw;
         std::string name;
+        double requested_interval_ms = 0.0;
+        bool vsync = false;
     };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
@@ -33,6 +35,9 @@ public:
     bool saveImage(MainWindow* mw, const std::string& path,bool offline) override { return saveBMP(mw, path,offline); }
 
     double getFrequency(MainWindow * mw) override;
+    bool getVSync(MainWindow * mw) override;
+    void setVSync(MainWindow * mw, bool enabled) override;
+    double getDisplayRefreshRate(MainWindow * mw) override;
 
     std::string getWindowName(MainWindow * mw) override;
 
