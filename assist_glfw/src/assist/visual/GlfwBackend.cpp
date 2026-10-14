@@ -552,13 +552,20 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     m_active_window = mw;
 
     // Present one complete ImGui frame before exposing the native window.
-    // Do this only once, so explicitly hidden windows stay hidden later.
+    // Scheduler::step() copies callbacks before invoking them, so a mutable
+    // lambda capture for this flag would reset on every rendered frame.
+    // Remember the first show in the persistent window record instead;
+    // later explicit hides must stay hidden and other apps must keep focus.
     assist::core::helper::Scheduler::addScheduler(mw, name,
-        [window, firstFrame = true]() mutable {
+        [window, mw]() {
             update_window(window);
-            if (firstFrame) {
+            auto it = s_windows_content.find(mw);
+            if (it != s_windows_content.end() &&
+                !it->second.shown_after_first_frame &&
+                !mw->want_to_close() &&
+                !glfwWindowShouldClose(window)) {
+                it->second.shown_after_first_frame = true;
                 glfwShowWindow(window);
-                firstFrame = false;
             }
         }, f);
     update_window_frame_interval(mw, s_windows_content[mw]);

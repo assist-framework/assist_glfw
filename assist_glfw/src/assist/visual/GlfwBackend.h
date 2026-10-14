@@ -23,6 +23,7 @@ public:
         std::string name;
         double requested_interval_ms = 0.0;
         bool vsync = false;
+        bool shown_after_first_frame = false;
     };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
