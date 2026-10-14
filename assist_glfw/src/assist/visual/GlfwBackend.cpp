@@ -5,6 +5,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <fstream>
+#include <algorithm>
 #include <GLFW/glfw3.h>
 #include <assist/core/helper/Scheduler.h>
 #include <imgui_impl_glfw.h>
@@ -38,6 +39,58 @@ GLFWwindow* GlfwBackend::getGLFWWindow(MainWindow * mw) {
     auto it = s_windows_content.find(mw);
     if (it == s_windows_content.cend()) return NULL;
     return it->second.glfw;
+}
+
+// Pick the monitor hosting the largest part of a window (GLFW returns nullptr
+// from glfwGetWindowMonitor() for normal, non-fullscreen windows).
+static GLFWmonitor* monitor_for_window(GLFWwindow* window) {
+    if (GLFWmonitor* fullscreen = glfwGetWindowMonitor(window)) return fullscreen;
+
+    int x = 0, y = 0, width = 0, height = 0;
+    glfwGetWindowPos(window, &x, &y);
+    glfwGetWindowSize(window, &width, &height);
+
+    GLFWmonitor* best = nullptr;
+    int largest_overlap = 0;
+    int monitor_count = 0;
+    GLFWmonitor** monitors = glfwGetMonitors(&monitor_count);
+    for (int i = 0; monitors && i < monitor_count; ++i) {
+        const GLFWvidmode* mode = glfwGetVideoMode(monitors[i]);
+        if (!mode) continue;
+
+        int mx = 0, my = 0;
+        glfwGetMonitorPos(monitors[i], &mx, &my);
+        const int overlap_width = std::max(0, std::min(x + width, mx + mode->width) - std::max(x, mx));
+        const int overlap_height = std::max(0, std::min(y + height, my + mode->height) - std::max(y, my));
+        const int overlap = overlap_width * overlap_height;
+        if (overlap > largest_overlap) {
+            largest_overlap = overlap;
+            best = monitors[i];
+        }
+    }
+    return best ? best : glfwGetPrimaryMonitor();
+}
+
+// All scheduler intervals are in milliseconds. Unknown monitor rates fall
+// back to the manually requested period instead of inventing a refresh rate.
+static double display_frame_interval_ms(GLFWwindow* window) {
+    GLFWmonitor* monitor = monitor_for_window(window);
+    const GLFWvidmode* mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
+    return mode && mode->refreshRate > 0 ? 1000.0 / mode->refreshRate : 0.0;
+}
+
+static void update_window_frame_interval(MainWindow* mw,
+                                          const GlfwBackend::WindowContent& content) {
+    auto* data = core::helper::Scheduler::getSchedulingData(mw);
+    if (!data) return;
+
+    // When VSync is enabled, schedule at the screen's refresh rate so excess
+    // rendering callbacks are skipped before entering glfwSwapBuffers().
+    // Without VSync, the user-selected manual frequency controls the cadence.
+    const double refreshInterval = content.vsync
+        ? display_frame_interval_ms(content.glfw) : 0.0;
+    data->m_desiredEllapsedTime = refreshInterval > 0.0
+        ? refreshInterval : std::max(0.0, content.requested_interval_ms);
 }
 
 void GlfwBackend::renderOnce(MainWindow* mw) {
@@ -217,6 +270,7 @@ void GlfwBackend::handle_keys() {
     for(auto it=s_windows_content.cbegin();it!=s_windows_content.cend();it++) {
         std::string full_name = it->second.name + " : " + core::helper::FileRepository::getScenePath();
         glfwSetWindowTitle(it->second.glfw,full_name.c_str());
+        update_window_frame_interval(it->first, it->second);
         //        glfwSetWindowTitle(it->second.glfw,core::helper::FileRepository::getScenePath().c_str());
     }
 }
@@ -267,9 +321,38 @@ std::pair<int,int> GlfwBackend::getWindowSize(MainWindow * mw) {
 }
 
 double GlfwBackend::getFrequency(MainWindow * mw) {
-    auto data = assist::core::helper::Scheduler::getSchedulingData(mw);
-    if (data) return data->m_desiredEllapsedTime;
-    return 0.0;
+    auto it = s_windows_content.find(mw);
+    // Preserve the manual period for editing and AST persistence while VSync
+    // temporarily derives the effective scheduler period from the monitor.
+    return it != s_windows_content.cend() ? it->second.requested_interval_ms : 0.0;
+}
+
+bool GlfwBackend::getVSync(MainWindow * mw) {
+    auto it = s_windows_content.find(mw);
+    return it != s_windows_content.end() && it->second.vsync;
+}
+
+double GlfwBackend::getDisplayRefreshRate(MainWindow * mw) {
+    const auto it = s_windows_content.find(mw);
+    if (it == s_windows_content.end()) return 0.0;
+    const double refreshInterval = display_frame_interval_ms(it->second.glfw);
+    return refreshInterval > 0.0 ? 1000.0 / refreshInterval : 0.0;
+}
+
+void GlfwBackend::setVSync(MainWindow * mw, bool enabled) {
+    auto it = s_windows_content.find(mw);
+    if (it == s_windows_content.end() || it->second.vsync == enabled) return;
+
+    // GLFW's swap interval is set on the current GL context, so temporarily
+    // select this window and restore the caller's context (possibly another
+    // ImGui window) immediately afterwards.
+    GLFWwindow* previous = glfwGetCurrentContext();
+    glfwMakeContextCurrent(it->second.glfw);
+    glfwSwapInterval(enabled ? 1 : 0);
+    glfwMakeContextCurrent(previous);
+
+    it->second.vsync = enabled;
+    update_window_frame_interval(mw, it->second);
 }
 
 std::string GlfwBackend::getWindowName(MainWindow * mw) {
@@ -301,8 +384,10 @@ void GlfwBackend::setWindowName(MainWindow * mw, const std::string & name) {
 }
 
 void GlfwBackend::setFrequency(MainWindow * mw, double f) {
-    auto data = assist::core::helper::Scheduler::getSchedulingData(mw);
-    if (data) data->m_desiredEllapsedTime = f;
+    auto it = s_windows_content.find(mw);
+    if (it == s_windows_content.end()) return;
+    it->second.requested_interval_ms = f;
+    update_window_frame_interval(mw, it->second);
 }
 
 
@@ -411,7 +496,10 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
 bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     //    m_name = name;
     //share opengl context
+    // Avoid showing an unrendered black window during initialization.
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     GLFWwindow* window = glfwCreateWindow(1280, 720, name, NULL, s_main_window);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 
     if (!window) {
         std::cerr << "Cannot create glfw MainWindow" << std::endl;
@@ -419,6 +507,9 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     }
 
     glfwMakeContextCurrent(window);
+    // Swap interval is per OpenGL context: disabling it on the hidden sharing
+    // context in initGlfw() alone is insufficient for visible windows.
+    glfwSwapInterval(0);
 
     //    glfwSetWindowFocusCallback(m_window, window_focus_callback);
     //    s_focusedWindow=m_window;
@@ -446,6 +537,7 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     WindowContent content;
     content.glfw = window;
     content.name = std::string(name);
+    content.requested_interval_ms = f;
     s_windows_content[mw] = content;
 
     glfwSetMouseButtonCallback(window, &s_mouse_button_callback);
@@ -459,7 +551,17 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 
     m_active_window = mw;
 
-    assist::core::helper::Scheduler::addScheduler(mw,name,std::bind(&update_window,window),f);
+    // Present one complete ImGui frame before exposing the native window.
+    // Do this only once, so explicitly hidden windows stay hidden later.
+    assist::core::helper::Scheduler::addScheduler(mw, name,
+        [window, firstFrame = true]() mutable {
+            update_window(window);
+            if (firstFrame) {
+                glfwShowWindow(window);
+                firstFrame = false;
+            }
+        }, f);
+    update_window_frame_interval(mw, s_windows_content[mw]);
 
     return true;
 }
