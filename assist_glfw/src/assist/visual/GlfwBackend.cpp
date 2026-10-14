@@ -411,7 +411,10 @@ static void s_character_callback(GLFWwindow* window, unsigned int codepoint) {
 bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     //    m_name = name;
     //share opengl context
+    // Avoid showing an unrendered black window during initialization.
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     GLFWwindow* window = glfwCreateWindow(1280, 720, name, NULL, s_main_window);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 
     if (!window) {
         std::cerr << "Cannot create glfw MainWindow" << std::endl;
@@ -459,7 +462,16 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
 
     m_active_window = mw;
 
-    assist::core::helper::Scheduler::addScheduler(mw,name,std::bind(&update_window,window),f);
+    // Present one complete ImGui frame before exposing the native window.
+    // Do this only once, so explicitly hidden windows stay hidden later.
+    assist::core::helper::Scheduler::addScheduler(mw, name,
+        [window, firstFrame = true]() mutable {
+            update_window(window);
+            if (firstFrame) {
+                glfwShowWindow(window);
+                firstFrame = false;
+            }
+        }, f);
 
     return true;
 }
