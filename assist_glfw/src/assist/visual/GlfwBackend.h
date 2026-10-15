@@ -24,6 +24,7 @@ public:
         double requested_interval_ms = 0.0;
         bool vsync = false;
         bool shown_after_first_frame = false;
+        bool participates_in_lifetime = true;
     };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;
@@ -59,6 +60,16 @@ public:
     static void setClosePolicy(CLOSE_POLICY p);
 
     static void setLoadWindows(bool b);
+
+    // A foreign GLFWwindow is tracked for close policy only. The external
+    // library still owns its rendering, GLFW callbacks and destruction.
+    static void registerExternalWindow(GLFWwindow * window);
+    static void unregisterExternalWindow(GLFWwindow * window);
+
+    // A standalone ASSIST host is omitted from the active-window count
+    // while hidden, but is still a managed MainWindow internally.
+    static void setManagedWindowParticipating(GLFWwindow * window, bool active);
+    static unsigned getNbActiveWindows();
 
     std::string getClassName() override { return "GlfwBackend"; }
 

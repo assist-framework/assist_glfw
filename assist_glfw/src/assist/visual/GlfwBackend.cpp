@@ -1,11 +1,15 @@
 #include <GL/glew.h>
 
 #include <assist/visual/GlfwBackend.h>
+#include <assist/visual/NativeWindowRegistry.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <stdio.h>
 #include <fstream>
 #include <algorithm>
+#include <cstdlib>
+#include <cstring>
+#include <unordered_set>
 #include <GLFW/glfw3.h>
 #include <assist/core/helper/Scheduler.h>
 #include <imgui_impl_glfw.h>
@@ -17,6 +21,7 @@
 namespace assist::visual {
 
 static std::unordered_map<MainWindow*, GlfwBackend::WindowContent> s_windows_content;
+static std::unordered_set<GLFWwindow*> s_external_windows; // Non-owning
 static CLOSE_POLICY s_close_policy = CLOSE_APP_ON_LAST_WINDOW_CLOSED;
 static GLFWwindow* s_main_window = NULL; //hiddent window for opengl
 static bool s_load_windows = true;
@@ -147,6 +152,38 @@ void GlfwBackend::setLoadWindows(bool b) {
     s_load_windows = b;
 }
 
+void GlfwBackend::registerExternalWindow(GLFWwindow * window) {
+    if (!window) return;
+    // A managed window is already counted via its WindowContent.
+    for (const auto& [mw, content] : s_windows_content)
+        if (content.glfw == window) return;
+    s_external_windows.insert(window);
+}
+
+void GlfwBackend::unregisterExternalWindow(GLFWwindow * window) {
+    if (!window) return;
+    if (s_external_windows.erase(window) && s_close_policy == CLOSE_APP_ON_FIRST_WINDOW_CLOSED)
+        core::helper::Scheduler::stop();
+    // The regular GLFW scheduler checks CLOSE_APP_ON_LAST_WINDOW_CLOSED
+    // after SofaGLFW finishes its callback and destroys its own window.
+}
+
+void GlfwBackend::setManagedWindowParticipating(GLFWwindow * window, bool active) {
+    for (auto& [mw, content] : s_windows_content) {
+        if (content.glfw == window) {
+            content.participates_in_lifetime = active;
+            return;
+        }
+    }
+}
+
+unsigned GlfwBackend::getNbActiveWindows() {
+    unsigned count = static_cast<unsigned>(s_external_windows.size());
+    for (const auto& [mw, content] : s_windows_content)
+        if (content.participates_in_lifetime) ++count;
+    return count;
+}
+
 unsigned GlfwBackend::getNbMainWindows() {
     return s_windows_content.size();
 }
@@ -258,7 +295,7 @@ void GlfwBackend::handle_keys() {
         glfwDestroyWindow(glfw);
     }
 
-    if (s_windows_content.empty() && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED) {
+    if (getNbActiveWindows() == 0 && s_close_policy == CLOSE_APP_ON_LAST_WINDOW_CLOSED) {
         assist::core::helper::Scheduler::stop();
     }
 
@@ -538,6 +575,12 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     content.glfw = window;
     content.name = std::string(name);
     content.requested_interval_ms = f;
+    // Keep the bootstrap ASSIST window hidden from its very first frame in
+    // standalone SOFA mode; F10 can reveal it after SOFA is initialized.
+    // Until SOFA actually opens, it still participates in the lifetime policy.
+    const char * standalone = std::getenv("ASSIST_SOFA_STANDALONE");
+    if (s_windows_content.empty() && standalone && std::strcmp(standalone, "1") == 0)
+        content.shown_after_first_frame = true;
     s_windows_content[mw] = content;
 
     glfwSetMouseButtonCallback(window, &s_mouse_button_callback);
@@ -591,6 +634,25 @@ MainWindow * GlfwBackend::getWindow(size_t id) {
     }
 
     return NULL;
+}
+
+
+// Thin, ImGui-free interface for external GLFW owners such as SofaGLFW.
+// All actual window bookkeeping stays in GlfwBackend's existing registry.
+GLFWwindow * firstManagedGLFWWindow() {
+    return s_windows_content.empty() ? nullptr : s_windows_content.begin()->second.glfw;
+}
+
+void registerExternalGLFWWindow(GLFWwindow * window) {
+    GlfwBackend::registerExternalWindow(window);
+}
+
+void unregisterExternalGLFWWindow(GLFWwindow * window) {
+    GlfwBackend::unregisterExternalWindow(window);
+}
+
+void setManagedGLFWWindowParticipating(GLFWwindow * window, bool active) {
+    GlfwBackend::setManagedWindowParticipating(window, active);
 }
 
 }
