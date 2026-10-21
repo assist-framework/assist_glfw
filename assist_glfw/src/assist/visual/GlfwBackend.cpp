@@ -248,7 +248,12 @@ static bool initGlfw() {
     glfwMakeContextCurrent(s_main_window);
 
     const GLenum glew_error = glewInit();
-    if (glew_error != GLEW_OK) {
+#if __linux__
+    if (glew_error != GLEW_OK 
+    && glew_error != GLEW_ERROR_NO_GLX_DISPLAY) { // Compatibility with Wayland system
+#else
+    if(glew_error) {
+#endif
         std::cerr << "cannot init_glew: "
                   << reinterpret_cast<const char*>(glewGetErrorString(glew_error))
                   << std::endl;
