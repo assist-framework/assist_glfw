@@ -1,11 +1,11 @@
 # Assist GLFW
 
-Assist GLFW provides windows, input handling and the graphical application loop used by ASSIST desktop tools. It is the platform-facing layer below higher-level ImGui and node-editor interfaces.
+Assist GLFW owns windows, input and the graphical application loop used below higher-level ASSIST interfaces.
 
-The package contains the core GLFW integration together with AST and Python adapters. Applications normally depend on it indirectly through Assist GUI or another visual host.
+## Modules
 
-Use this module when building a custom ASSIST graphical application that needs explicit window lifecycle or input integration.
+- **`assist_glfw`** provides window lifecycle, input and rendering-loop integration.
+- **`assist_ast_glfw`** makes GLFW application configuration persistent.
+- **`assist_pylib_glfw`** exposes the windowing layer to Python.
 
-## License
-
-This public ASSIST module is distributed under the MIT License. GLFW retains its own licence.
+Most projects use these modules indirectly through Assist GUI or another graphical host.
