@@ -131,11 +131,11 @@ namespace AST_GlfwBackend {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
+    static const bool pluginInitialized = []() {
         AstLoadFactory::add<visual::GlfwBackend>(&load);
         AstSaveFactory::add<visual::GlfwBackend>(&save);
-    }
+        return true;
+    }();
 }
 
 }

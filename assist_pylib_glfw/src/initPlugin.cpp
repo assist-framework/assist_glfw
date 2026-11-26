@@ -6,9 +6,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/visual/GlfwBackend.h>
 #include <assist/visual/window/ImguiWindow.h>
-#include <assist/core/helper/Scheduler.h>
 #include <thread>
-#include <dlfcn.h>
 #include <GLFW/glfw3.h>
 
 namespace assist::pylib {
@@ -103,9 +101,9 @@ PyMODINIT_FUNC PyInit_libassist_pylib_glfw(void) {
     return m_assistObject;
 }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool pluginInitialized = []() {
     AssistPythonModule::make_module_available(PyInit_libassist_pylib_glfw());
-}
+    return true;
+}();
 
 }
