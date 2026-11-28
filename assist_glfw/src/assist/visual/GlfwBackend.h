@@ -25,6 +25,8 @@ public:
         bool vsync = false;
         bool shown_after_first_frame = false;
         bool participates_in_lifetime = true;
+        // GLFW window-coordinate units per logical ImGui unit, applied last frame.
+        float applied_ui_scale = 1.0f;
     };
 
     std::pair<int,int> getWindowPos(MainWindow * mw) override;

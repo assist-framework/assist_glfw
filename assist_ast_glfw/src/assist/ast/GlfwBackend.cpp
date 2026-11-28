@@ -23,6 +23,7 @@ namespace AST_GlfwBackend {
             int y = -1;
             int w = -1;
             int h = -1;
+            float ui_scale = 1.0f;
 
             std::string name = std::string("external_window_") + std::to_string((long) glfw);
             size_t ids = 0;
@@ -34,6 +35,7 @@ namespace AST_GlfwBackend {
             if (auto attr = e->getAttribute("y")) attr->readValue(y);
             if (auto attr = e->getAttribute("w")) attr->readValue(w);
             if (auto attr = e->getAttribute("h")) attr->readValue(h);
+            if (auto attr = e->getAttribute("ui_scale")) attr->readValue(ui_scale);
             if (auto attr = e->getAttribute("id")) attr->readValue(ids);
 
             visual::MainWindow * mw = NULL;
@@ -43,7 +45,7 @@ namespace AST_GlfwBackend {
             }
 
             //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-            assist::core::helper::Scheduler::executeLater([mw,freq,vsync,x,y,w,h,name,ids] {
+            assist::core::helper::Scheduler::executeLater([mw,freq,vsync,x,y,w,h,ui_scale,name,ids] {
                 visual::MainWindow * window = mw;
 
                 if (window==NULL) {
@@ -63,6 +65,7 @@ namespace AST_GlfwBackend {
                     windowBackend->setVSync(window, vsync);
 
                 if (ids!=0) window->setId(ids);
+                window->setUiScale(ui_scale);
                 if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
                 if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
             });
@@ -122,6 +125,13 @@ namespace AST_GlfwBackend {
             auto height = AstAttribute::create("h");
             height->setValue(w->getSize().second);
             ast_window->addAttribute(height);
+
+            // Window-local interface zoom belongs to the GLFW view state next
+            // to the native position and size. Old scenes omit the attribute
+            // and retain the neutral 1.0 multiplier.
+            auto interface_scale = AstAttribute::create("ui_scale");
+            interface_scale->setValue(w->getUiScale());
+            ast_window->addAttribute(interface_scale);
 
             auto id = AstAttribute::create("id");
             id->setValue(w->getId());
