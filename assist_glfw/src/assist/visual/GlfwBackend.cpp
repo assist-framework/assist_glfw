@@ -868,7 +868,9 @@ bool GlfwBackend::createWindow(const char *name, MainWindow * mw, double f) {
     // standalone SOFA mode; F10 can reveal it after SOFA is initialized.
     // Until SOFA actually opens, it still participates in the lifetime policy.
     const char * standalone = std::getenv("ASSIST_SOFA_STANDALONE");
-    if (s_windows_content.empty() && standalone && std::strcmp(standalone, "1") == 0)
+    const char * offscreen = std::getenv("ASSIST_GUI_OFFSCREEN");
+    if ((s_windows_content.empty() && standalone && std::strcmp(standalone, "1") == 0) ||
+        (offscreen && std::strcmp(offscreen, "1") == 0))
         content.shown_after_first_frame = true;
     s_windows_content[mw] = content;
 
