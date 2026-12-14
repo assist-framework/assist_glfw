@@ -27,7 +27,6 @@ namespace AST_GlfwBackend {
             bool split_views = false;
             std::string split_layout;
             std::string split_panes;
-            std::string tab_style = "auto";
 
             std::string name = std::string("external_window_") + std::to_string((long) glfw);
             size_t ids = 0;
@@ -43,7 +42,6 @@ namespace AST_GlfwBackend {
             if (auto attr = e->getAttribute("split_views")) attr->readValue(split_views);
             if (auto attr = e->getAttribute("split_layout")) attr->readValue(split_layout);
             if (auto attr = e->getAttribute("split_panes")) attr->readValue(split_panes);
-            if (auto attr = e->getAttribute("tab_style")) attr->readValue(tab_style);
             if (auto attr = e->getAttribute("id")) attr->readValue(ids);
 
             visual::MainWindow * mw = NULL;
@@ -53,7 +51,7 @@ namespace AST_GlfwBackend {
             }
 
             //OPEN EXTERNAL WINDOW (LATER ==> custom gui cannot yet be associated))
-            assist::core::helper::Scheduler::executeLater([mw,freq,vsync,x,y,w,h,ui_scale,split_views,split_layout,split_panes,tab_style,name,ids] {
+            assist::core::helper::Scheduler::executeLater([mw,freq,vsync,x,y,w,h,ui_scale,split_views,split_layout,split_panes,name,ids] {
                 visual::MainWindow * window = mw;
 
                 if (window==NULL) {
@@ -77,7 +75,6 @@ namespace AST_GlfwBackend {
                 window->setViewSplitEnabled(split_views);
                 window->setViewSplitLayout(split_layout);
                 window->setViewSplitPanes(split_panes);
-                window->setViewTabStyle(tab_style);
                 if (x!=-1 || y!=-1) window->setPos(std::pair<int,int>(x,y));
                 if (w!=-1 || h!=-1) window->setSize(std::pair<int,int>(w,h));
             });
@@ -160,9 +157,6 @@ namespace AST_GlfwBackend {
             split_panes->setValue(w->viewSplitPanes());
             ast_window->addAttribute(split_panes);
 
-            auto tab_style = AstAttribute::create("tab_style");
-            tab_style->setValue(w->viewTabStyle());
-            ast_window->addAttribute(tab_style);
 
             auto id = AstAttribute::create("id");
             id->setValue(w->getId());
